@@ -390,6 +390,9 @@ body.con-hoja { overflow: hidden; }
 .hero-tit { font-size: 38px; }
 .chev { width: 18px; height: 18px; fill: none; stroke: var(--mut); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0; }
 
+/* v2.1 · fotos propias en ejercicios */
+.fila-ej img, .ficha-cab img, .ej-cab img, .det-ej img, .opcion img, .lista-ej-ses .fila-ej img { object-fit: cover; }
+
 </style>
 </head>
 <body>
@@ -1668,7 +1671,18 @@ window.EJERCICIOS_BASE = [
   A.invalidarEjercicios = function () { cacheEj = null; };
   A.ejercicios = function () { return cacheEj ? Promise.resolve(cacheEj) : A.cargarEjercicios(); };
   A.ej = function (id) { return (A.mapaEj && A.mapaEj[id]) || { id: id, nombre: id, grupo: '', material: 'Otro', icono: 'generico', alternativas: [] }; };
-  A.iconoEj = function (e) { return IMG('ex/' + ((e && e.icono) || 'generico')); };
+  // Fotos propias por ejercicio (guardadas solo en el iPhone). Si hay foto, sustituye al dibujo.
+  A.fotosEj = {};
+  A.cargarFotosEj = async function () {
+    Object.keys(A.fotosEj).forEach(function (k) { URL.revokeObjectURL(A.fotosEj[k]); });
+    A.fotosEj = {};
+    const fotos = await DB.todos('fotos');
+    fotos.forEach(function (f) { if (f.tipo === 'ejercicio' && f.ej && f.blob) A.fotosEj[f.ej] = URL.createObjectURL(f.blob); });
+  };
+  A.iconoEj = function (e) {
+    if (e && A.fotosEj[e.id]) return A.fotosEj[e.id];
+    return IMG('ex/' + ((e && e.icono) || 'generico'));
+  };
   const SIN_PESO = ['Peso corporal', 'Barra fija', 'Paralelas', 'Cinta / bici', 'Cuerda', 'Banda elástica'];
   A.conLastre = function (e) { return e.material === 'Barra fija' || e.material === 'Paralelas'; };
   A.usaPeso = function (e, item) { return !(item && item.u === 'min') && (SIN_PESO.indexOf(e.material) === -1 || A.conLastre(e)); };
@@ -2036,6 +2050,11 @@ window.EJERCICIOS_BASE = [
       '<div class="sub">' + esc(e.grupo) + (e.secundarios ? ' · ' + esc(e.secundarios) : '') + '</div>' +
       '<div class="tags"><span class="tag">' + esc(e.material) + '</span>' + (e.tipo ? '<span class="tag">' + esc(e.tipo) + '</span>' : '') +
       (e.tempo ? '<span class="tag org">Tempo ' + esc(e.tempo) + '</span>' : '') + '</div></div></div>' +
+      '<div class="dos-btn">' +
+      (A.fotosEj[e.id]
+        ? '<button class="btn" id="mi-foto">' + ICO.camara + 'Cambiar mi foto</button><button class="btn peligro" id="quitar-foto">Quitar mi foto</button>'
+        : '<button class="btn" id="mi-foto" style="grid-column:1 / -1">' + ICO.camara + 'Poner mi foto en este ejercicio</button>') +
+      '</div>' +
       '<div class="card bloque">' +
       (e.preparacion ? '<div><p class="etiqueta">Preparación</p><p class="texto">' + esc(e.preparacion) + '</p></div>' : '') +
       (e.claves && e.claves.length ? '<div><p class="etiqueta">Ejecución · claves</p><ol class="claves">' + e.claves.map(function (c) { return '<li>' + esc(c) + '</li>'; }).join('') + '</ol></div>' : '') +
@@ -2067,10 +2086,31 @@ window.EJERCICIOS_BASE = [
           .then(function () { const el = document.getElementById('nota-estado'); if (el) el.textContent = 'Guardado.'; });
       }, 500);
     });
+    // Mi foto: sustituye al dibujo en la lista, el entreno y la técnica
+    document.getElementById('mi-foto').onclick = async function () {
+      const f = await A.elegirFoto(); if (!f) return;
+      try {
+        const blob = await A.comprimirImagen(f, 700);
+        await DB.guardar('fotos', { id: 'ej-' + e.id, tipo: 'ejercicio', ej: e.id, fecha: A.hoy(), blob: blob });
+        await A.cargarFotosEj();
+        A.toast('Foto guardada en este iPhone');
+        A.vistas.ficha(id, q);
+      } catch (err) { A.toast(err.message); }
+    };
+    const qf = document.getElementById('quitar-foto');
+    if (qf) qf.onclick = async function () {
+      if (!confirm('¿Quitar tu foto y volver al dibujo?')) return;
+      await DB.borrar('fotos', 'ej-' + e.id); await A.cargarFotosEj(); A.vistas.ficha(id, q);
+    };
+    const img = $v().querySelector('.ficha-cab img');
+    if (img && A.fotosEj[e.id]) {
+      img.style.cursor = 'zoom-in';
+      img.onclick = function () { A.hoja(e.nombre, '<img src="' + A.fotosEj[e.id] + '" alt="" style="width:100%;border-radius:16px">'); };
+    }
     if (e.propio) {
       document.getElementById('borrar').addEventListener('click', async function () {
         if (!confirm('¿Borrar «' + e.nombre + '»? No se puede deshacer.')) return;
-        await DB.borrar('ejercicios', e.id); await DB.borrar('notas', e.id);
+        await DB.borrar('ejercicios', e.id); await DB.borrar('notas', e.id); await DB.borrar('fotos', 'ej-' + e.id); await A.cargarFotosEj();
         A.invalidarEjercicios();
         location.hash = '#/ejercicios';
         A.toast('Ejercicio borrado');
@@ -3290,7 +3330,7 @@ window.EJERCICIOS_BASE = [
           const obj = JSON.parse(await f.text());
           if (!confirm('Se sustituirán los datos actuales por los de la copia del ' + (obj.fecha ? new Date(obj.fecha).toLocaleDateString('es-ES') : '?') + '. ¿Continuar?')) return;
           await DB.importar(obj);
-          A.olvidarFotos(); A.invalidarEjercicios(); await A.cargarAjustes();
+          A.olvidarFotos(); A.invalidarEjercicios(); await A.cargarAjustes(); await A.cargarFotosEj();
           A.toast('Copia restaurada'); location.hash = '#/hoy';
         } catch (e) { A.toast('No se pudo importar: ' + e.message); }
       };
@@ -3299,7 +3339,7 @@ window.EJERCICIOS_BASE = [
     document.getElementById('borrar-todo').onclick = async function () {
       if (!confirm('¿Borrar TODOS tus datos (entrenos, comidas, fotos, ajustes)? No se puede deshacer.')) return;
       if (!confirm('Última confirmación: ¿has exportado una copia de seguridad?')) return;
-      await DB.borrarTodo(); A.olvidarFotos(); A.invalidarEjercicios(); await A.cargarAjustes();
+      await DB.borrarTodo(); A.olvidarFotos(); A.invalidarEjercicios(); await A.cargarAjustes(); await A.cargarFotosEj();
       location.hash = '#/hoy'; A.toast('Datos borrados');
     };
     window.scrollTo(0, 0);
@@ -3312,7 +3352,7 @@ window.EJERCICIOS_BASE = [
 (function () {
   'use strict';
   const A = window.A;
-  A.VERSION = '2.0.0';
+  A.VERSION = '2.1.0';
 
   const $vista = document.getElementById('view');
   const $tabbar = document.getElementById('tabbar');
@@ -3373,7 +3413,7 @@ window.EJERCICIOS_BASE = [
 
   /* ───────── Arranque ───────── */
   (async function () {
-    try { await A.cargarAjustes(); } catch (e) { console.error(e); }
+    try { await A.cargarAjustes(); await A.cargarFotosEj(); } catch (e) { console.error(e); }
     DB.pedirPersistencia();
     if (!location.hash) location.replace('#/hoy');
     navegar();
