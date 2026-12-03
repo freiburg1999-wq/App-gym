@@ -393,6 +393,9 @@ body.con-hoja { overflow: hidden; }
 /* v2.1 · fotos propias en ejercicios */
 .fila-ej img, .ficha-cab img, .ej-cab img, .det-ej img, .opcion img, .lista-ej-ses .fila-ej img { object-fit: cover; }
 
+/* v2.2 · imágenes de técnica de la app */
+.foto-tecnica { display: block; width: 100%; height: auto; border-radius: 18px; margin: 14px 0; background: var(--card2); cursor: zoom-in; }
+
 </style>
 </head>
 <body>
@@ -434,7 +437,7 @@ window.EJERCICIOS_BASE = [
     claves: ['Baja la barra controlada hasta la parte baja del pecho.', 'Codos a unos 45–70° del cuerpo, nunca abiertos en cruz.', 'Empuja hacia arriba y ligeramente hacia atrás sin despegar glúteos ni escápulas.'],
     errores: 'Rebotar la barra en el pecho · despegar los glúteos del banco · abrir los codos a 90° · muñecas dobladas hacia atrás.',
     seguridad: 'Usa siempre topes de seguridad o un compañero cuando vayas pesado. Agarre cerrado con el pulgar rodeando la barra. Si notas molestia en el hombro, reduce el recorrido o cambia a mancuernas.',
-    alternativas: ['press-inclinado-mancuernas', 'flexiones', 'press-banca-cerrado']
+    alternativas: ['press-inclinado-mancuernas', 'press-inclinado-barra', 'flexiones', 'press-banca-cerrado']
   },
   {
     id: 'press-inclinado-mancuernas', nombre: 'Press inclinado con mancuernas', grupo: 'Pecho', secundarios: 'Hombro anterior · Tríceps',
@@ -443,7 +446,16 @@ window.EJERCICIOS_BASE = [
     claves: ['Baja hasta que las mancuernas queden a la altura del pecho alto.', 'Antebrazos verticales durante todo el recorrido.', 'Sube juntando ligeramente las mancuernas sin chocarlas.'],
     errores: 'Inclinación excesiva (pasa a ser press de hombro) · bajar sin control · perder la retracción escapular.',
     seguridad: 'Para terminar, baja las mancuernas a los muslos y siéntate; no las sueltes a los lados desde arriba.',
-    alternativas: ['press-banca-plano', 'flexiones-declinadas']
+    alternativas: ['press-inclinado-barra', 'press-banca-plano', 'flexiones-declinadas']
+  },
+  {
+    id: 'press-inclinado-barra', nombre: 'Press inclinado con barra', grupo: 'Pecho', secundarios: 'Hombro anterior · Tríceps',
+    material: 'Barra', tipo: 'Compuesto', icono: 'press_banca', tempo: '3-0-1-0', entorno: ['gimnasio'],
+    preparacion: 'Banco a 30°. Ojos bajo la barra, pies firmes en el suelo, escápulas juntas y hacia abajo. Agarre algo más ancho que los hombros.',
+    claves: ['Baja la barra controlada hasta la parte alta del pecho, bajo las clavículas.', 'Codos a unos 45–70° del cuerpo y antebrazos verticales.', 'Empuja hacia arriba sin despegar glúteos ni escápulas del banco.'],
+    errores: 'Banco demasiado inclinado (pasa a ser press de hombro) · rebotar la barra · abrir los codos en cruz.',
+    seguridad: 'Topes de seguridad o compañero cuando vayas pesado. Agarre cerrado con el pulgar rodeando la barra. Si molesta el hombro, cambia a mancuernas.',
+    alternativas: ['press-inclinado-mancuernas', 'press-banca-plano']
   },
   {
     id: 'aperturas-polea', nombre: 'Aperturas en polea', grupo: 'Pecho', secundarios: 'Hombro anterior',
@@ -461,7 +473,7 @@ window.EJERCICIOS_BASE = [
     claves: ['Baja hasta que el pecho quede a un puño del suelo.', 'Codos a unos 45° del cuerpo.', 'Empuja el suelo y mantén la cadera alineada.'],
     errores: 'Cadera hundida o en pico · cabeza colgando · medias repeticiones.',
     seguridad: 'Si molestan las muñecas, usa agarres o mancuernas como asas.',
-    alternativas: ['press-banca-plano', 'flexiones-declinadas']
+    alternativas: ['press-inclinado-barra', 'press-banca-plano', 'flexiones-declinadas']
   },
   {
     id: 'flexiones-declinadas', nombre: 'Flexiones declinadas', grupo: 'Pecho', secundarios: 'Hombro anterior · Tríceps',
@@ -1016,6 +1028,11 @@ window.EJERCICIOS_BASE = [
     alternativas: ['burpees']
   }
 ];
+
+  </script>
+  <script>
+/* App Gym · ejercicios que tienen imagen de técnica incluida en la app. */
+window.FOTOS_EJ = ["ab-wheel", "aperturas-polea", "battle-rope", "burpees", "caminata-inclinada", "crunch-polea", "curl-banda", "curl-barra-ez", "curl-femoral", "curl-mancuernas", "curl-martillo", "dominadas", "dominadas-asistidas", "dominadas-neutras", "dominadas-supinas", "elevacion-piernas-colgado", "elevaciones-laterales", "elevaciones-laterales-polea", "extension-cuadriceps", "extension-triceps-cabeza", "extension-triceps-polea", "face-pull", "face-pull-banda", "farmer-walk", "flexiones", "flexiones-declinadas", "flexiones-diamante", "fondos-banco", "fondos-paralelas", "gemelos-pie", "hiit-bici", "hip-thrust", "hollow-hold", "jalon-pecho", "kettlebell-swing", "mountain-climbers", "pallof-press", "peso-muerto-rumano", "peso-muerto-rumano-mancuernas", "pike-push-up", "plancha", "plancha-lateral", "prensa", "press-banca-cerrado", "press-banca-plano", "press-inclinado-barra", "press-inclinado-mancuernas", "press-mancuernas-hombro", "press-militar", "puente-gluteo-unilateral", "pullover-polea", "remo-australiano", "remo-barra", "remo-mancuerna", "remo-maquina", "remo-polea", "saltos-cajon", "sentadilla-goblet", "sentadilla-pistol-asistida", "sentadilla-salto", "sentadilla-trasera", "sprints-cinta", "step-up", "v-sit", "zancadas"];
 
   </script>
   <script>
@@ -1679,8 +1696,14 @@ window.EJERCICIOS_BASE = [
     const fotos = await DB.todos('fotos');
     fotos.forEach(function (f) { if (f.tipo === 'ejercicio' && f.ej && f.blob) A.fotosEj[f.ej] = URL.createObjectURL(f.blob); });
   };
+  // Imágenes de técnica de la app: grande para la ficha y miniatura para las listas
+  const FOTOS = {};
+  (window.FOTOS_EJ || []).forEach(function (id) { FOTOS[id] = true; });
+  A.fotoApp = function (e) { return e && !e.propio && FOTOS[e.id] ? 'fotos/' + e.id + '.jpg' : null; };
+  // Orden: tu foto > imagen de la app > dibujo
   A.iconoEj = function (e) {
     if (e && A.fotosEj[e.id]) return A.fotosEj[e.id];
+    if (A.fotoApp(e)) return 'fotos/min/' + e.id + '.jpg';
     return IMG('ex/' + ((e && e.icono) || 'generico'));
   };
   const SIN_PESO = ['Peso corporal', 'Barra fija', 'Paralelas', 'Cinta / bici', 'Cuerda', 'Banda elástica'];
@@ -2050,6 +2073,7 @@ window.EJERCICIOS_BASE = [
       '<div class="sub">' + esc(e.grupo) + (e.secundarios ? ' · ' + esc(e.secundarios) : '') + '</div>' +
       '<div class="tags"><span class="tag">' + esc(e.material) + '</span>' + (e.tipo ? '<span class="tag">' + esc(e.tipo) + '</span>' : '') +
       (e.tempo ? '<span class="tag org">Tempo ' + esc(e.tempo) + '</span>' : '') + '</div></div></div>' +
+      (A.fotoApp(e) ? '<img class="foto-tecnica" src="' + A.fotoApp(e) + '" alt="Técnica de ' + esc(e.nombre) + '">' : '') +
       '<div class="dos-btn">' +
       (A.fotosEj[e.id]
         ? '<button class="btn" id="mi-foto">' + ICO.camara + 'Cambiar mi foto</button><button class="btn peligro" id="quitar-foto">Quitar mi foto</button>'
@@ -2099,14 +2123,17 @@ window.EJERCICIOS_BASE = [
     };
     const qf = document.getElementById('quitar-foto');
     if (qf) qf.onclick = async function () {
-      if (!confirm('¿Quitar tu foto y volver al dibujo?')) return;
+      if (!confirm('¿Quitar tu foto y volver a la imagen de la app?')) return;
       await DB.borrar('fotos', 'ej-' + e.id); await A.cargarFotosEj(); A.vistas.ficha(id, q);
     };
-    const img = $v().querySelector('.ficha-cab img');
-    if (img && A.fotosEj[e.id]) {
-      img.style.cursor = 'zoom-in';
-      img.onclick = function () { A.hoja(e.nombre, '<img src="' + A.fotosEj[e.id] + '" alt="" style="width:100%;border-radius:16px">'); };
+    // Tocar una imagen la amplía
+    function ampliable(el, src) {
+      if (!el || !src) return;
+      el.style.cursor = 'zoom-in';
+      el.onclick = function () { A.hoja(e.nombre, '<img src="' + src + '" alt="" style="width:100%;border-radius:16px">'); };
     }
+    ampliable($v().querySelector('.ficha-cab img'), A.fotosEj[e.id] || A.fotoApp(e));
+    ampliable($v().querySelector('.foto-tecnica'), A.fotoApp(e));
     if (e.propio) {
       document.getElementById('borrar').addEventListener('click', async function () {
         if (!confirm('¿Borrar «' + e.nombre + '»? No se puede deshacer.')) return;
@@ -3352,7 +3379,7 @@ window.EJERCICIOS_BASE = [
 (function () {
   'use strict';
   const A = window.A;
-  A.VERSION = '2.1.0';
+  A.VERSION = '2.2.0';
 
   const $vista = document.getElementById('view');
   const $tabbar = document.getElementById('tabbar');
