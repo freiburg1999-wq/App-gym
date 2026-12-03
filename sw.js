@@ -1,7 +1,7 @@
 /* App Gym · service worker: hace que la app funcione sin conexión.
    Al publicar una versión nueva, sube el número de VERSION. Tus datos no se tocan:
    viven en IndexedDB, no en esta caché. */
-const VERSION = 'v2.2.0';
+const VERSION = 'v2.3.0';
 const CACHE_APP = 'appgym-app-' + VERSION;
 const CACHE_FUENTES = 'appgym-fuentes';
 

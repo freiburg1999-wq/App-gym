@@ -396,6 +396,31 @@ body.con-hoja { overflow: hidden; }
 /* v2.2 · imágenes de técnica de la app */
 .foto-tecnica { display: block; width: 100%; height: auto; border-radius: 18px; margin: 14px 0; background: var(--card2); cursor: zoom-in; }
 
+/* v2.3 · temporizador de series por tiempo */
+.temp { position: fixed; inset: 0; z-index: 40; background: var(--bg); color: var(--txt); display: flex; flex-direction: column; align-items: center; justify-content: space-between; padding: calc(var(--top) + 20px) 20px calc(var(--bot) + 20px); text-align: center; transition: background .25s; }
+.temp-cab { display: flex; flex-direction: column; gap: 4px; }
+.temp-cab b { font-family: var(--cond); font-size: 26px; font-weight: 700; text-transform: uppercase; letter-spacing: .02em; }
+.temp-cab span { color: var(--mut); font-size: 15px; }
+.temp-eti { font-family: var(--cond); font-size: 52px; font-weight: 800; line-height: 1; color: var(--org); }
+.temp-anillo { position: relative; width: min(78vw, 320px); aspect-ratio: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.temp-anillo svg { position: absolute; inset: 0; width: 100%; height: 100%; transform: rotate(-90deg); }
+.temp-anillo circle { fill: none; stroke-width: 12; }
+.temp-anillo .fondo { stroke: var(--ctrl); }
+.temp-anillo .prog { stroke: var(--org); stroke-linecap: round; transition: stroke-dashoffset .2s linear; }
+.temp-anillo b { font-family: var(--cond); font-size: 120px; font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; }
+.temp-anillo span { font-size: 16px; color: var(--mut); margin-top: 4px; }
+.temp-sig { color: var(--mut); font-size: 16px; min-height: 22px; }
+.temp-btns { display: grid; grid-template-columns: 1fr 1.4fr; gap: 10px; width: 100%; max-width: 520px; }
+.temp-btns .btn { min-height: 64px; font-size: 17px; }
+.temp[data-t="trabajo"] { background: var(--org); color: #0A0A0B; }
+.temp[data-t="trabajo"] .temp-eti, .temp[data-t="trabajo"] .temp-cab span, .temp[data-t="trabajo"] .temp-sig, .temp[data-t="trabajo"] .temp-anillo span { color: #0A0A0B; }
+.temp[data-t="trabajo"] .temp-anillo .fondo { stroke: rgba(10,10,11,.18); }
+.temp[data-t="trabajo"] .temp-anillo .prog { stroke: #0A0A0B; }
+.temp[data-t="trabajo"] .btn.prim { background: #0A0A0B; color: var(--org); }
+.temp[data-t="trabajo"] .btn.gris { background: rgba(10,10,11,.15); color: #0A0A0B; }
+.temp[data-t="suave"] .temp-eti, .temp[data-t="cambio"] .temp-eti { color: var(--grn); }
+.temp[data-t="suave"] .temp-anillo .prog, .temp[data-t="cambio"] .temp-anillo .prog { stroke: var(--grn); }
+
 </style>
 </head>
 <body>
@@ -966,7 +991,7 @@ window.EJERCICIOS_BASE = [
   },
   {
     id: 'hiit-bici', nombre: 'HIIT en bici o airbike', grupo: 'Cardio', secundarios: 'Condición física',
-    material: 'Cinta / bici', tipo: 'Cardio', icono: 'cardio', tempo: '20″ fuerte / 40″ suave × 10–12', entorno: ['gimnasio'],
+    material: 'Cinta / bici', tipo: 'Cardio', icono: 'cardio', tempo: '20″ fuerte / 40″ suave × 10–12', intervalos: [20, 40], entorno: ['gimnasio'],
     preparacion: 'Calienta 3–5 min a ritmo suave.',
     claves: ['20 s muy fuerte.', '40 s muy suave.', 'Repite 10–12 veces.'],
     errores: 'Saltarse el calentamiento · descansos demasiado cortos.',
@@ -975,7 +1000,7 @@ window.EJERCICIOS_BASE = [
   },
   {
     id: 'sprints-cinta', nombre: 'Sprints en cinta', grupo: 'Cardio', secundarios: 'Condición física',
-    material: 'Cinta / bici', tipo: 'Cardio', icono: 'cardio', tempo: '20″ rápido / 60″ caminar × 8–10', entorno: ['gimnasio'],
+    material: 'Cinta / bici', tipo: 'Cardio', icono: 'cardio', tempo: '20″ rápido / 60″ caminar × 8–10', intervalos: [20, 60], entorno: ['gimnasio'],
     preparacion: 'Calienta caminando 3–5 min. Cuerda de seguridad enganchada.',
     claves: ['20 s rápido.', '60 s caminando.', 'Repite 8–10 veces.'],
     errores: 'Saltar a la cinta en marcha a toda velocidad.',
@@ -1608,29 +1633,55 @@ window.FOTOS_EJ = ["ab-wheel", "aperturas-polea", "battle-rope", "burpees", "cam
     });
   };
 
-  /* ───────── Sonido del temporizador ───────── */
+  /* ───────── Sonido del temporizador ─────────
+     iPhone: el audio solo arranca tras un toque en pantalla, se "duerme" al salir de la app
+     y, por defecto, el interruptor de silencio lo apaga. Por eso:
+     · se reactiva en cada toque y al volver a la app,
+     · se reproduce un sonido mudo al desbloquearlo (requisito de iOS),
+     · se pide a Safari el modo "transient" (avisos cortos que suenan por encima de tu música
+       y, en iOS 17 o posterior, también con el interruptor de silencio activado). */
   let ctxAudio = null;
+  try { if (navigator.audioSession) navigator.audioSession.type = 'transient'; } catch (e) { /* no disponible */ }
   A.activarAudio = function () {
     try {
-      if (!ctxAudio) ctxAudio = new (window.AudioContext || window.webkitAudioContext)();
-      if (ctxAudio.state === 'suspended') ctxAudio.resume();
+      if (!ctxAudio) {
+        ctxAudio = new (window.AudioContext || window.webkitAudioContext)();
+        const b = ctxAudio.createBuffer(1, 1, 22050), src = ctxAudio.createBufferSource();
+        src.buffer = b; src.connect(ctxAudio.destination); src.start(0);
+      }
+      if (ctxAudio.state !== 'running') ctxAudio.resume();
     } catch (e) { /* sin audio */ }
   };
-  A.pitido = function () {
-    if (!A.ajustes.sonido || !ctxAudio) return;
+  ['touchend', 'click'].forEach(function (ev) { document.addEventListener(ev, A.activarAudio, { passive: true, capture: true }); });
+  document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible' && ctxAudio) A.activarAudio(); });
+
+  // Tonos: [inicio (s), frecuencia (Hz), duración (s)]
+  const TONOS = {
+    fin:    [[0, 880, .18], [.25, 880, .18], [.5, 1320, .35]],   // fin de descanso o de serie
+    tic:    [[0, 660, .09]],                                      // cuenta atrás 3-2-1
+    ya:     [[0, 1320, .3]],                                      // ¡empieza!
+    aviso:  [[0, 990, .12], [.18, 990, .12]],                     // quedan 10 s
+    cambio: [[0, 1100, .15], [.2, 1500, .25]]                     // cambio de lado o de intervalo
+  };
+  A.pitido = function (tipo) {
+    if (!A.ajustes.sonido) return;
+    if (!ctxAudio) A.activarAudio();
+    if (!ctxAudio) return;
     try {
-      const t0 = ctxAudio.currentTime;
-      [0, 0.25, 0.5].forEach(function (d, i) {
+      if (ctxAudio.state !== 'running') ctxAudio.resume();
+      const t0 = ctxAudio.currentTime + 0.02;
+      (TONOS[tipo] || TONOS.fin).forEach(function (n) {
         const o = ctxAudio.createOscillator(), g = ctxAudio.createGain();
-        o.type = 'sine'; o.frequency.value = i === 2 ? 1320 : 880;
-        g.gain.setValueAtTime(0.0001, t0 + d);
-        g.gain.exponentialRampToValueAtTime(0.5, t0 + d + 0.02);
-        g.gain.exponentialRampToValueAtTime(0.0001, t0 + d + 0.18);
+        o.type = 'square'; o.frequency.value = n[1];
+        g.gain.setValueAtTime(0.0001, t0 + n[0]);
+        g.gain.exponentialRampToValueAtTime(0.35, t0 + n[0] + 0.015);
+        g.gain.setValueAtTime(0.35, t0 + n[0] + n[2] - 0.04);
+        g.gain.exponentialRampToValueAtTime(0.0001, t0 + n[0] + n[2]);
         o.connect(g); g.connect(ctxAudio.destination);
-        o.start(t0 + d); o.stop(t0 + d + 0.2);
+        o.start(t0 + n[0]); o.stop(t0 + n[0] + n[2] + 0.02);
       });
     } catch (e) { /* sin audio */ }
-    if (navigator.vibrate) navigator.vibrate([200, 100, 200]);
+    if (navigator.vibrate) navigator.vibrate(tipo === 'tic' ? 60 : [200, 100, 200]);
   };
 
   /* ───────── Pantalla encendida durante el entreno ───────── */
@@ -2323,17 +2374,21 @@ window.FOTOS_EJ = ["ab-wheel", "aperturas-polea", "battle-rope", "burpees", "cam
   let S = null;            // sesión en curso
   let reloj = null;        // intervalo del cronómetro y del descanso
   let valoracion = 3;
+  let relojT = null;       // intervalo del temporizador de series por tiempo
+  let ultimoAviso = '';
 
   function guardar() { return A.guardarSesionActiva(S); }
   function limpiar() {
     clearInterval(reloj); reloj = null;
+    clearInterval(relojT); relojT = null;
+    const tp = document.getElementById('temp'); if (tp) { tp.remove(); document.body.classList.remove('con-hoja'); }
     const d = document.getElementById('descanso'); if (d) d.remove();
     const f = document.querySelector('.fin-descanso'); if (f) f.remove();
     document.removeEventListener('visibilitychange', alVolver);
     A.mantenerPantalla(false);
   }
   function alVolver() {
-    if (document.visibilityState === 'visible' && S) { A.mantenerPantalla(true); tic(); }
+    if (document.visibilityState === 'visible' && S) { A.mantenerPantalla(true); tic(); if (S.temp) ticTemp(); }
   }
 
   /* ───────── Cronómetro y descanso ───────── */
@@ -2484,7 +2539,10 @@ window.FOTOS_EJ = ["ab-wheel", "aperturas-polea", "battle-rope", "burpees", "cam
       '<div class="stepper"><button id="r-" aria-label="Menos">−</button><div class="val"><input id="reps" inputmode="numeric" aria-label="' + unidad + '" value="' + (sel.reps || '') + '"><small>' + (ex.u ? A.unidad(ex.u) : 'reps') + '</small></div><button id="r+" aria-label="Más">+</button></div></div>' +
       (todas
         ? '<button class="btn grande prim btn-serie" id="sig-ej">' + (sigEx ? 'SIGUIENTE EJERCICIO →' : 'IR A VUELTA A LA CALMA →') + '</button>'
-        : '<button class="btn grande prim btn-serie" id="hecha">' + ICO.check + 'SERIE ' + (ex.sel + 1) + ' HECHA</button>') +
+        : (tipoTiempo(ex)
+          ? '<button class="btn grande prim btn-serie" id="t-empezar">' + ICO.play + textoEmpezar(ex, sel) + '</button>' +
+            '<button class="btn" id="hecha" style="width:100%;margin-top:8px;background:transparent;color:var(--mut)">Marcar serie ' + (ex.sel + 1) + ' hecha sin temporizador</button>'
+          : '<button class="btn grande prim btn-serie" id="hecha">' + ICO.check + 'SERIE ' + (ex.sel + 1) + ' HECHA</button>')) +
       '<div class="nav-ej"><button class="btn" id="ant"' + (S.actual === 0 ? ' disabled' : '') + '>← Anterior</button>' +
       '<button class="btn" id="lista" aria-label="Lista de ejercicios">' + ICO.lista + '</button>' +
       '<button class="btn" id="sig"' + (S.actual >= S.ejercicios.length - 1 ? ' disabled' : '') + '>Siguiente →</button></div>' +
@@ -2527,6 +2585,14 @@ window.FOTOS_EJ = ["ab-wheel", "aperturas-polea", "battle-rope", "burpees", "cam
     });
     const bh = document.getElementById('hecha');
     if (bh) bh.onclick = marcarHecha;
+    const be = document.getElementById('t-empezar');
+    if (be) be.onclick = function () {
+      A.activarAudio();
+      const valor = leerNum(document.getElementById('reps').value) || sel.reps;
+      if (!valor) { A.toast('Pon primero el tiempo de la serie'); return; }
+      prepararTemporizador(ex, valor);
+    };
+    if (S.temp) abrirTemporizador();
     const bs = document.getElementById('sig-ej');
     if (bs) bs.onclick = function () {
       const n = siguienteEjercicio(true);
@@ -2669,6 +2735,172 @@ window.FOTOS_EJ = ["ab-wheel", "aperturas-polea", "battle-rope", "burpees", "cam
       S = null; limpiar();
       location.hash = '#/sesion/' + reg.id + '?nueva=1';
     };
+  }
+
+  /* ───────── Temporizador de series por tiempo ─────────
+     seg: cuenta atrás de la serie (por lado si toca) · min: cardio continuo · intervalos: fuerte / suave.
+     Todo se calcula con la hora de inicio, así que sigue bien aunque la pantalla se apague o recargues. */
+  function tipoTiempo(ex) {
+    if (A.ej(ex.ej).intervalos) return 'intervalos';
+    if (ex.u === 'seg') return 'seg';
+    if (ex.u === 'min') return 'min';
+    return null;
+  }
+  function textoEmpezar(ex, sel) {
+    const t = tipoTiempo(ex);
+    if (t === 'intervalos') { const iv = A.ej(ex.ej).intervalos; return 'EMPEZAR INTERVALOS ' + iv[0] + '″ / ' + iv[1] + '″'; }
+    if (t === 'min') return 'EMPEZAR · ' + (sel.reps || '') + ' MIN';
+    return 'EMPEZAR · ' + (sel.reps || '') + ' S' + (ex.lado ? ' POR LADO' : '');
+  }
+  function prepararTemporizador(ex, valor) {
+    if (tipoTiempo(ex) !== 'intervalos') { iniciarTemporizador(ex, valor, 0); return; }
+    const iv = A.ej(ex.ej).intervalos;
+    let n = A.ajustes.rondasHiit || 6;
+    A.hoja('Intervalos', '<p class="texto">' + iv[0] + ' s fuerte · ' + iv[1] + ' s suave. Calienta antes 3–5 min a ritmo suave.</p>' +
+      '<div class="stepper" style="margin:14px 0"><button id="h-menos" aria-label="Menos rondas">−</button><div class="val"><input id="h-n" inputmode="numeric" value="' + n + '" aria-label="Rondas"><small>rondas</small></div><button id="h-mas" aria-label="Más rondas">+</button></div>' +
+      '<p class="ayuda" id="h-dur" style="text-align:center"></p>' +
+      '<p class="ayuda">Si es tu primera vez, empieza con 6 rondas. Para si notas mareo, dolor en el pecho o falta de aire anormal.</p>' +
+      '<button class="btn grande prim" id="h-ok" style="margin-top:12px">' + ICO.play + 'EMPEZAR</button>', function (hoja, cerrar) {
+      const inp = hoja.querySelector('#h-n');
+      function poner(v) { n = Math.max(2, Math.min(20, Math.round(v) || 6)); inp.value = n; hoja.querySelector('#h-dur').textContent = 'Duración: ' + A.duracion(n * iv[0] + (n - 1) * iv[1]) + ' min'; }
+      poner(n);
+      hoja.querySelector('#h-menos').onclick = function () { poner(n - 1); };
+      hoja.querySelector('#h-mas').onclick = function () { poner(n + 1); };
+      inp.onchange = function () { poner(Number(inp.value)); };
+      hoja.querySelector('#h-ok').onclick = function () {
+        A.activarAudio(); A.guardarAjustes({ rondasHiit: n }); cerrar();
+        iniciarTemporizador(ex, valor, n);
+      };
+    });
+  }
+  function fasesDe(ex, valor, rondas) {
+    const t = tipoTiempo(ex), ej = A.ej(ex.ej);
+    const f = [{ t: 'prep', seg: 5, eti: 'PREPÁRATE' }];
+    if (t === 'intervalos') {
+      const iv = ej.intervalos;
+      for (let r = 1; r <= rondas; r++) {
+        f.push({ t: 'trabajo', seg: iv[0], eti: 'FUERTE', ronda: r });
+        if (r < rondas) f.push({ t: 'suave', seg: iv[1], eti: 'SUAVE', ronda: r });
+      }
+    } else if (t === 'min') {
+      f.push({ t: 'trabajo', seg: Math.round(valor * 60), eti: 'EN MARCHA' });
+    } else {
+      const eti = ej.tipo === 'Isométrico' || /plancha|hold|v-sit/.test(ex.ej) ? '¡AGUANTA!' : '¡DALE!';
+      if (ex.lado) {
+        f.push({ t: 'trabajo', seg: valor, eti: 'LADO 1', lado: 1 });
+        f.push({ t: 'cambio', seg: 5, eti: 'CAMBIA DE LADO' });
+        f.push({ t: 'trabajo', seg: valor, eti: 'LADO 2', lado: 2 });
+      } else f.push({ t: 'trabajo', seg: valor, eti: eti });
+    }
+    return f;
+  }
+  function iniciarTemporizador(ex, valor, rondas) {
+    S.descansoFin = null;
+    S.temp = { ex: S.actual, serie: ex.sel, valor: valor, rondas: rondas, inicio: Date.now(), fases: fasesDe(ex, valor, rondas) };
+    ultimoAviso = '';
+    guardar(); tic();
+    abrirTemporizador();
+  }
+  // Fase actual según el tiempo transcurrido
+  function estadoTemp() {
+    const T = S.temp;
+    let pasado = (Date.now() - T.inicio) / 1000, i = 0;
+    while (i < T.fases.length && pasado >= T.fases[i].seg) { pasado -= T.fases[i].seg; i++; }
+    if (i >= T.fases.length) return { fin: true };
+    return { i: i, f: T.fases[i], hecho: pasado, quedan: Math.max(0, Math.ceil(T.fases[i].seg - pasado)) };
+  }
+  function abrirTemporizador() {
+    const T = S.temp; if (!T) return;
+    const ex = S.ejercicios[T.ex]; if (!ex) { S.temp = null; guardar(); return; }
+    let d = document.getElementById('temp');
+    if (!d) {
+      d = document.createElement('div');
+      d.className = 'temp'; d.id = 'temp'; d.setAttribute('role', 'timer');
+      const tot = T.rondas ? ' · ' + T.rondas + ' rondas' : '';
+      d.innerHTML = '<div class="temp-cab"><b>' + esc(ex.nombre) + '</b><span>Serie ' + (T.serie + 1) + ' de ' + ex.series.length + tot + '</span></div>' +
+        '<div class="temp-eti" id="t-eti"></div>' +
+        '<div class="temp-anillo"><svg viewBox="0 0 220 220" aria-hidden="true"><circle class="fondo" cx="110" cy="110" r="100"/><circle class="prog" id="t-prog" cx="110" cy="110" r="100"/></svg><b id="t-num"></b><span id="t-sub"></span></div>' +
+        '<div class="temp-sig" id="t-sig"></div>' +
+        '<div class="temp-btns"><button class="btn gris" id="t-cancelar">Cancelar</button><button class="btn prim" id="t-parar">Parar y guardar</button></div>';
+      document.body.appendChild(d);
+      document.body.classList.add('con-hoja');
+      d.querySelector('#t-cancelar').onclick = function () {
+        if (!confirm('¿Cancelar? Esta serie no se guarda.')) return;
+        cerrarTemporizador();
+      };
+      d.querySelector('#t-parar').onclick = function () { terminarTemporizador(false); };
+    }
+    clearInterval(relojT);
+    relojT = setInterval(ticTemp, 200);
+    ticTemp();
+  }
+  function cerrarTemporizador() {
+    clearInterval(relojT); relojT = null;
+    S.temp = null; guardar();
+    const d = document.getElementById('temp'); if (d) d.remove();
+    document.body.classList.remove('con-hoja');
+  }
+  function ticTemp() {
+    const T = S && S.temp; if (!T) return;
+    const e = estadoTemp();
+    if (e.fin) { terminarTemporizador(true); return; }
+    const d = document.getElementById('temp'); if (!d) return;
+    const f = e.f;
+    // Sonidos: una sola vez por segundo y fase
+    const clave = e.i + ':' + e.quedan;
+    if (clave !== ultimoAviso && document.visibilityState === 'visible') {
+      const nueva = ultimoAviso.split(':')[0] !== String(e.i);
+      ultimoAviso = clave;
+      if (nueva && e.hecho < 1.5) {
+        if (f.t === 'trabajo') A.pitido('ya');
+        else if (f.t === 'suave' || f.t === 'cambio') A.pitido('cambio');
+      } else if (e.quedan <= 3 && e.quedan >= 1) A.pitido('tic');
+      else if (f.t === 'trabajo' && !T.rondas && ((f.seg >= 20 && f.seg < 300 && e.quedan === 10) || (f.seg >= 300 && e.quedan === 60))) A.pitido('aviso');
+    }
+    d.dataset.t = f.t;
+    d.querySelector('#t-eti').textContent = f.eti;
+    d.querySelector('#t-num').textContent = f.seg >= 60 ? A.duracion(e.quedan) : e.quedan;
+    d.querySelector('#t-sub').textContent = f.ronda ? 'Ronda ' + f.ronda + ' / ' + T.rondas : (f.t === 'trabajo' ? 'de ' + (f.seg >= 60 ? A.duracion(f.seg) + ' min' : f.seg + ' s') : '');
+    const circ = 2 * Math.PI * 100;
+    const p = d.querySelector('#t-prog');
+    p.style.strokeDasharray = circ; p.style.strokeDashoffset = circ * Math.min(1, e.hecho / f.seg);
+    const sig = T.fases[e.i + 1];
+    d.querySelector('#t-sig').textContent = sig ? 'Después: ' + sig.eti.replace(/[¡!]/g, '').toLowerCase() + ' · ' + (sig.seg >= 60 ? A.duracion(sig.seg) + ' min' : sig.seg + ' s') : 'Último tramo';
+  }
+  function terminarTemporizador(completo) {
+    const T = S.temp; if (!T) return;
+    const e = completo ? null : estadoTemp();
+    let valor = T.valor, rondas = T.rondas;
+    if (!completo) {
+      if (!e || e.fin) completo = true;
+      else if (e.f.t === 'prep') { cerrarTemporizador(); A.toast('Cancelado: aún no habías empezado'); return; }
+      else {
+        const hechas = T.fases.slice(0, e.i);
+        if (T.rondas) {
+          rondas = hechas.filter(function (x) { return x.t === 'trabajo'; }).length + (e.f.t === 'trabajo' && e.hecho >= e.f.seg * 0.75 ? 1 : 0);
+          if (!rondas) { cerrarTemporizador(); A.toast('Sin rondas completas: no se guarda'); return; }
+        } else if (e.f.t === 'cambio') valor = T.valor;
+        else valor = Math.max(1, Math.floor(e.hecho));
+      }
+    }
+    const ex = S.ejercicios[T.ex];
+    const tipo = tipoTiempo(ex);
+    let reps = valor;
+    if (tipo === 'min' && !completo) reps = Math.max(1, Math.round(valor / 60));
+    if (tipo === 'intervalos') {
+      const iv = A.ej(ex.ej).intervalos;
+      reps = ex.u === 'seg' ? rondas * iv[0] : Math.max(1, Math.round((rondas * iv[0] + (rondas - 1) * iv[1]) / 60));
+    }
+    cerrarTemporizador();
+    if (completo) A.pitido('fin');
+    // Guarda la serie igual que el botón «Serie hecha» (descanso y circuitos incluidos)
+    S.actual = T.ex; ex.sel = T.serie;
+    const s = ex.series[T.serie];
+    if (s) { s.reps = reps; if (rondas) s.rondas = rondas; }
+    pintar();
+    const r = document.getElementById('reps'); if (r) r.value = reps;
+    const bh = document.getElementById('hecha'); if (bh) bh.click();
+    A.toast('Serie guardada · ' + (tipo === 'intervalos' ? rondas + (rondas === 1 ? ' ronda' : ' rondas') : reps + ' ' + A.unidad(ex.u)));
   }
 
   /* ───────── Pintado según la fase ───────── */
@@ -3284,7 +3516,7 @@ window.FOTOS_EJ = ["ab-wheel", "aperturas-polea", "battle-rope", "burpees", "cam
       '<button class="btn" id="obj-def" style="width:100%;margin-top:8px;background:transparent;color:var(--mut)">Volver a los valores recomendados</button>' +
 
       '<p class="etiqueta org" style="margin-top:18px">Entreno</p><div class="card" style="padding-top:0;padding-bottom:0">' +
-      '<div class="ajuste"><div class="txt"><b>Sonido al terminar el descanso</b><small>Con la app abierta. El interruptor de silencio del iPhone puede apagarlo.</small></div>' + interruptor('a-sonido', a.sonido, 'Sonido') + '</div>' +
+      '<div class="ajuste"><div class="txt"><b>Sonidos del entreno</b><small>Fin del descanso, cuenta atrás y temporizadores. Suena con la app abierta, por encima de tu música. Sube el volumen del iPhone.</small></div>' + interruptor('a-sonido', a.sonido, 'Sonido') + '</div>' +
       '<div class="ajuste"><div class="txt"><b>Mantener la pantalla encendida</b><small>' + (A.pantallaDisponible() ? 'Durante el entreno' : 'Tu versión de iOS no lo permite: sube el bloqueo automático a 5 min en Ajustes del iPhone') + '</small></div>' + interruptor('a-pantalla', a.pantalla, 'Pantalla encendida') + '</div>' +
       '<div class="ajuste"><div class="txt"><b>Subida de peso · barra y máquinas</b><small>kg</small></div>' + num('a-incb', a.incBarra, 0.5) + '</div>' +
       '<div class="ajuste"><div class="txt"><b>Subida de peso · mancuernas</b><small>kg</small></div>' + num('a-incm', a.incMancuerna, 0.5) + '</div></div>' +
@@ -3323,7 +3555,7 @@ window.FOTOS_EJ = ["ab-wheel", "aperturas-polea", "battle-rope", "burpees", "cam
         if (b.id === 'a-pantalla') A.guardarAjustes({ pantalla: on });
       };
     });
-    document.getElementById('probar').onclick = function () { A.activarAudio(); setTimeout(A.pitido, 50); };
+    document.getElementById('probar').onclick = function () { A.activarAudio(); setTimeout(function () { A.pitido('fin'); }, 50); };
 
     async function guardarFoto(id, maxLado) {
       const f = await A.elegirFoto(); if (!f) return;
@@ -3379,7 +3611,7 @@ window.FOTOS_EJ = ["ab-wheel", "aperturas-polea", "battle-rope", "burpees", "cam
 (function () {
   'use strict';
   const A = window.A;
-  A.VERSION = '2.2.0';
+  A.VERSION = '2.3.0';
 
   const $vista = document.getElementById('view');
   const $tabbar = document.getElementById('tabbar');
