@@ -421,6 +421,21 @@ body.con-hoja { overflow: hidden; }
 .temp[data-t="suave"] .temp-eti, .temp[data-t="cambio"] .temp-eti { color: var(--grn); }
 .temp[data-t="suave"] .temp-anillo .prog, .temp[data-t="cambio"] .temp-anillo .prog { stroke: var(--grn); }
 
+/* v2.4 · niveles de calistenia y barra global de descanso */
+.niveles-cal { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.niveles-cal span { display: flex; flex-direction: column; gap: 2px; background: var(--card2); border-radius: 12px; padding: 10px; }
+.niveles-cal b { font-size: 14px; }
+.niveles-cal small { font-size: 12px; color: var(--mut); line-height: 1.25; }
+.fondo-entreno { position: fixed; left: 10px; right: 10px; top: calc(var(--top) + 6px); z-index: 45; display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 52px; padding: 10px 16px; border-radius: 16px; background: var(--card2); color: var(--txt); text-decoration: none; font-size: 15px; box-shadow: 0 6px 20px rgba(0,0,0,.45); overflow: hidden; }
+.fondo-entreno b { font-variant-numeric: tabular-nums; color: var(--org); }
+.fondo-entreno .ir { color: var(--org); font-weight: 600; white-space: nowrap; }
+.fondo-entreno i { position: absolute; left: 0; bottom: 0; height: 3px; background: var(--org); }
+.fondo-entreno.aviso { background: var(--org); color: #0A0A0B; animation: parpadeo .5s ease-in-out 6 alternate; }
+.fondo-entreno.aviso b, .fondo-entreno.aviso .ir { color: #0A0A0B; }
+body.con-fondo #view { padding-top: calc(var(--top) + 76px); }
+.fin-descanso { animation: parpadeo .45s ease-in-out 6 alternate; }
+@keyframes parpadeo { from { filter: brightness(1); } to { filter: brightness(1.6); } }
+
 </style>
 </head>
 <body>
@@ -1051,224 +1066,416 @@ window.EJERCICIOS_BASE = [
     errores: 'Cadera en pico.',
     seguridad: 'Reduce el ritmo si molestan las muñecas.',
     alternativas: ['burpees']
+  },
+  /* ───────────── v2.4 · variantes para la rotación de bloques ───────────── */
+  {
+    id: 'press-banca-mancuernas', nombre: 'Press banca con mancuernas', grupo: 'Pecho', secundarios: 'Tríceps · Hombro anterior',
+    material: 'Mancuernas', tipo: 'Compuesto', icono: 'press_banca', tempo: '3-0-1-0', entorno: ['gimnasio', 'casa'],
+    preparacion: 'Banco plano. Sube las mancuernas apoyadas en los muslos y túmbate con ellas sobre el pecho. Escápulas juntas y hacia abajo, pies firmes.',
+    claves: ['Baja hasta que las mancuernas queden a los lados del pecho.', 'Codos a unos 45–60° del cuerpo, antebrazos verticales.', 'Sube en ligero arco, sin chocar las mancuernas arriba.'],
+    errores: 'Bajar sin control · abrir los codos en cruz · perder las escápulas atrás al subir.',
+    seguridad: 'Para terminar, lleva las mancuernas a los muslos y siéntate. Más amable con el hombro que la barra: buena opción si molesta.',
+    alternativas: ['press-banca-plano', 'press-pecho-maquina', 'press-inclinado-mancuernas']
+  },
+  {
+    id: 'press-pecho-maquina', nombre: 'Press de pecho en máquina', grupo: 'Pecho', secundarios: 'Tríceps · Hombro anterior',
+    material: 'Máquina', tipo: 'Compuesto', icono: 'press_banca', tempo: '3-0-1-0', entorno: ['gimnasio'],
+    preparacion: 'Ajusta el asiento para que los agarres queden a la altura del pecho medio. Espalda pegada al respaldo, escápulas atrás.',
+    claves: ['Empuja sin bloquear del todo los codos.', 'Vuelve despacio hasta notar estiramiento en el pecho.', 'Hombros abajo durante todo el recorrido.'],
+    errores: 'Asiento demasiado bajo o alto · despegar la espalda · soltar el peso de golpe.',
+    seguridad: 'Muy segura para ir cerca del fallo sin compañero. No dejes que el peso tire del hombro hacia atrás al final.',
+    alternativas: ['press-banca-mancuernas', 'press-banca-plano']
+  },
+  {
+    id: 'contractor-pecho', nombre: 'Contractor de pecho (pec deck)', grupo: 'Pecho', secundarios: 'Hombro anterior',
+    material: 'Máquina', tipo: 'Aislamiento', icono: 'generico', tempo: '2-1-1-1', entorno: ['gimnasio'],
+    preparacion: 'Asiento a la altura que deje los agarres a nivel del pecho. Espalda apoyada y codos ligeramente flexionados.',
+    claves: ['Cierra los brazos en arco como abrazando un árbol.', 'Aprieta el pecho 1 s al juntar.', 'Abre despacio hasta un estiramiento cómodo.'],
+    errores: 'Abrir demasiado atrás · empujar con las manos en lugar de cerrar con el pecho.',
+    seguridad: 'No fuerces el estiramiento final: es donde más sufre el hombro.',
+    alternativas: ['aperturas-polea']
+  },
+  {
+    id: 'press-arnold', nombre: 'Press Arnold', grupo: 'Hombro', secundarios: 'Tríceps · Pecho alto',
+    material: 'Mancuernas', tipo: 'Compuesto', icono: 'press_militar', tempo: '2-0-1-0', entorno: ['gimnasio', 'casa'],
+    preparacion: 'Sentado con respaldo vertical. Mancuernas delante de la cara con las palmas hacia ti.',
+    claves: ['Mientras subes, gira las palmas hacia delante.', 'Termina con los brazos casi estirados sobre la cabeza.', 'Baja deshaciendo el giro, controlado.'],
+    errores: 'Arquear la lumbar · subir con impulso · bajar demasiado rápido.',
+    seguridad: 'Usa un peso algo menor que en el press con mancuernas normal. Si el giro molesta al hombro, haz el press normal.',
+    alternativas: ['press-mancuernas-hombro', 'press-militar']
+  },
+  {
+    id: 'pajaro-maquina', nombre: 'Pájaro en máquina (deltoides posterior)', grupo: 'Hombro', secundarios: 'Espalda alta',
+    material: 'Máquina', tipo: 'Aislamiento', icono: 'face_pull', tempo: '2-1-1-1', entorno: ['gimnasio'],
+    preparacion: 'En la máquina de contractor, sentado mirando al respaldo. Agarres a la altura de los hombros, brazos casi estirados.',
+    claves: ['Abre los brazos hacia atrás en arco.', 'Piensa en llevar las manos lejos, no en juntar escápulas.', 'Vuelve despacio.'],
+    errores: 'Usar demasiado peso y tirar con la espalda · encoger los hombros.',
+    seguridad: 'Peso ligero y controlado: es un músculo pequeño.',
+    alternativas: ['face-pull', 'face-pull-banda']
+  },
+  {
+    id: 'jalon-agarre-estrecho', nombre: 'Jalón con agarre estrecho', grupo: 'Espalda', secundarios: 'Bíceps',
+    material: 'Polea', tipo: 'Compuesto', icono: 'dominadas', tempo: '2-1-1-0', entorno: ['gimnasio'],
+    preparacion: 'Agarre en V o estrecho. Muslos bien sujetos bajo los rodillos, pecho alto y ligera inclinación atrás.',
+    claves: ['Empieza bajando los hombros.', 'Tira llevando los codos hacia las costillas.', 'El agarre llega a la parte alta del pecho; sube controlado.'],
+    errores: 'Balancear el tronco · tirar solo con los brazos · subir los hombros a las orejas.',
+    seguridad: 'Sin tirones al final del recorrido. Agarra y suelta el agarre con el peso apoyado.',
+    alternativas: ['jalon-pecho', 'dominadas-neutras']
+  },
+  {
+    id: 'remo-t', nombre: 'Remo en T', grupo: 'Espalda', secundarios: 'Bíceps · Espalda baja',
+    material: 'Barra', tipo: 'Compuesto', icono: 'remo', tempo: '2-1-1-0', entorno: ['gimnasio'],
+    preparacion: 'Barra anclada en una esquina o en el soporte. Pies a los lados, cadera atrás, espalda neutra a unos 45°.',
+    claves: ['Tira del agarre hacia el abdomen.', 'Junta las escápulas arriba.', 'Baja controlado sin perder la espalda recta.'],
+    errores: 'Redondear la espalda · erguirse para subir el peso · tirones.',
+    seguridad: 'Si molesta la zona lumbar, usa la versión con pecho apoyado.',
+    alternativas: ['remo-barra', 'remo-pecho-apoyado']
+  },
+  {
+    id: 'remo-pecho-apoyado', nombre: 'Remo con pecho apoyado', grupo: 'Espalda', secundarios: 'Bíceps · Deltoides posterior',
+    material: 'Mancuernas', tipo: 'Compuesto', icono: 'remo', tempo: '2-1-1-0', entorno: ['gimnasio', 'casa'],
+    preparacion: 'Banco a 30–45°. Túmbate boca abajo con el pecho apoyado y una mancuerna en cada mano, brazos colgando.',
+    claves: ['Tira llevando los codos atrás y pegados.', 'Aprieta las escápulas 1 s arriba.', 'Baja hasta estirar del todo los brazos.'],
+    errores: 'Despegar el pecho del banco · encoger los hombros.',
+    seguridad: 'Descarga la espalda baja: ideal en días de cansancio lumbar.',
+    alternativas: ['remo-mancuerna', 'remo-maquina']
+  },
+  {
+    id: 'sentadilla-frontal', nombre: 'Sentadilla frontal', grupo: 'Pierna', secundarios: 'Glúteo · Core',
+    material: 'Barra', tipo: 'Compuesto', icono: 'sentadilla', tempo: '3-0-1-0', entorno: ['gimnasio'],
+    preparacion: 'Barra apoyada sobre la parte delantera de los hombros, codos altos. Pies a la anchura de los hombros.',
+    claves: ['Tronco muy vertical durante todo el movimiento.', 'Baja con las rodillas hacia fuera hasta donde mantengas la espalda neutra.', 'Sube empujando el suelo con los codos arriba.'],
+    errores: 'Dejar caer los codos · redondear la espalda · rodillas hacia dentro.',
+    seguridad: 'Usa el rack con topes. Empieza con poco peso hasta dominar el agarre; puedes cruzar los brazos si te falta movilidad de muñeca.',
+    alternativas: ['sentadilla-trasera', 'sentadilla-goblet', 'sentadilla-hack']
+  },
+  {
+    id: 'sentadilla-hack', nombre: 'Sentadilla hack (máquina)', grupo: 'Pierna', secundarios: 'Glúteo',
+    material: 'Máquina', tipo: 'Compuesto', icono: 'sentadilla', tempo: '3-0-1-0', entorno: ['gimnasio'],
+    preparacion: 'Espalda y hombros apoyados en el respaldo. Pies a la anchura de los hombros en el centro de la plataforma.',
+    claves: ['Baja controlado hasta unos 90° de rodilla o algo más.', 'Rodillas en la línea de los pies.', 'Empuja con todo el pie sin bloquear arriba.'],
+    errores: 'Despegar la espalda · talones levantados · bloquear las rodillas.',
+    seguridad: 'Pon los seguros antes de empezar. Menos carga en la espalda que la sentadilla con barra.',
+    alternativas: ['prensa', 'sentadilla-trasera']
+  },
+  {
+    id: 'sentadilla-bulgara', nombre: 'Sentadilla búlgara', grupo: 'Pierna', secundarios: 'Glúteo · Equilibrio',
+    material: 'Mancuernas', tipo: 'Compuesto', icono: 'zancada', tempo: '3-0-1-0', entorno: ['gimnasio', 'casa'],
+    preparacion: 'Empeine del pie trasero apoyado en un banco. Pie delantero adelantado. Una mancuerna en cada mano.',
+    claves: ['Baja en vertical hasta que el muslo delantero quede casi paralelo.', 'Tronco ligeramente inclinado adelante.', 'Sube empujando con el talón delantero.'],
+    errores: 'Pie delantero demasiado cerca del banco · rodilla hacia dentro · rebotar abajo.',
+    seguridad: 'Empieza sin peso o con poco: exige equilibrio. Apóyate en algo si lo necesitas.',
+    alternativas: ['zancadas', 'step-up']
+  },
+  {
+    id: 'curl-femoral-tumbado', nombre: 'Curl femoral tumbado', grupo: 'Pierna', secundarios: 'Gemelos',
+    material: 'Máquina', tipo: 'Aislamiento', icono: 'generico', tempo: '2-1-1-1', entorno: ['gimnasio'],
+    preparacion: 'Boca abajo con las rodillas justo fuera del banco y el rodillo sobre los tobillos. Cadera pegada al banco.',
+    claves: ['Flexiona llevando los talones hacia los glúteos.', 'Aprieta 1 s arriba.', 'Baja despacio hasta casi estirar.'],
+    errores: 'Levantar la cadera · balancear · bajar de golpe.',
+    seguridad: 'Movimiento controlado; los isquios se resienten si haces tirones.',
+    alternativas: ['curl-femoral', 'peso-muerto-rumano']
+  },
+  {
+    id: 'gemelos-sentado', nombre: 'Gemelos sentado', grupo: 'Pierna', secundarios: 'Sóleo',
+    material: 'Máquina', tipo: 'Aislamiento', icono: 'generico', tempo: '2-1-1-2', entorno: ['gimnasio'],
+    preparacion: 'Sentado, almohadilla sobre la parte baja de los muslos, puntas de los pies en el borde de la plataforma.',
+    claves: ['Baja el talón hasta notar estiramiento.', 'Sube de puntillas todo lo posible.', 'Pausa de 2 s arriba.'],
+    errores: 'Rebotar abajo · recorrido corto.',
+    seguridad: 'Sin rebotes: protege el tendón de Aquiles.',
+    alternativas: ['gemelos-pie']
+  },
+  {
+    id: 'curl-predicador', nombre: 'Curl en banco predicador', grupo: 'Brazos', secundarios: 'Antebrazo',
+    material: 'Barra', tipo: 'Aislamiento', icono: 'curl', tempo: '3-0-1-1', entorno: ['gimnasio'],
+    preparacion: 'Axilas apoyadas en el borde del banco y brazos sobre el cojín. Barra EZ con agarre a la anchura de los hombros.',
+    claves: ['Sube la barra sin despegar los brazos del cojín.', 'Aprieta arriba sin llegar a la vertical.', 'Baja despacio casi hasta estirar.'],
+    errores: 'Despegar los codos · bajar de golpe y estirar del todo con peso.',
+    seguridad: 'No bloquees el codo abajo con carga: es donde más sufre el bíceps.',
+    alternativas: ['curl-barra-ez', 'curl-mancuernas']
+  },
+  {
+    id: 'curl-inclinado', nombre: 'Curl inclinado con mancuernas', grupo: 'Brazos', secundarios: 'Antebrazo',
+    material: 'Mancuernas', tipo: 'Aislamiento', icono: 'curl', tempo: '3-0-1-1', entorno: ['gimnasio', 'casa'],
+    preparacion: 'Banco a 45–60°, espalda apoyada y brazos colgando por detrás del tronco.',
+    claves: ['Sube sin adelantar los codos.', 'Gira la palma hacia arriba al subir.', 'Baja despacio hasta estirar.'],
+    errores: 'Mover los hombros · usar demasiado peso.',
+    seguridad: 'Usa menos peso que de pie: el estiramiento es mayor.',
+    alternativas: ['curl-mancuernas', 'curl-martillo']
+  },
+  {
+    id: 'press-frances', nombre: 'Press francés con barra EZ', grupo: 'Brazos', secundarios: '',
+    material: 'Barra', tipo: 'Aislamiento', icono: 'generico', tempo: '3-0-1-0', entorno: ['gimnasio'],
+    preparacion: 'Tumbado en banco plano con la barra EZ sobre el pecho, brazos estirados hacia el techo.',
+    claves: ['Flexiona solo los codos llevando la barra hacia la frente o detrás de la cabeza.', 'Codos quietos y apuntando al techo.', 'Extiende sin bloquear de golpe.'],
+    errores: 'Abrir los codos · mover los hombros · bajar demasiado rápido.',
+    seguridad: 'Peso moderado y bajada lenta. Si molestan los codos, cambia a extensión en polea.',
+    alternativas: ['extension-triceps-cabeza', 'extension-triceps-polea']
+  },
+  {
+    id: 'dead-bug', nombre: 'Dead bug (bicho muerto)', grupo: 'Core', secundarios: 'Coordinación',
+    material: 'Peso corporal', tipo: 'Isométrico', icono: 'plancha', tempo: 'lento', entorno: ['gimnasio', 'casa', 'exterior'],
+    preparacion: 'Boca arriba, brazos hacia el techo y rodillas a 90° sobre la cadera. Lumbar pegada al suelo.',
+    claves: ['Estira a la vez un brazo atrás y la pierna contraria.', 'La lumbar no se despega del suelo.', 'Vuelve y cambia de lado, despacio.'],
+    errores: 'Arquear la espalda · ir rápido · contener la respiración.',
+    seguridad: 'Muy suave con la espalda: buen ejercicio de core para cualquier día.',
+    alternativas: ['hollow-hold', 'plancha']
+  },
+
+  /* ───────────── v2.4 · calistenia por niveles (principiante) ───────────── */
+  {
+    id: 'colgarse-activo', nombre: 'Colgarse activo (dominada escapular)', grupo: 'Espalda', secundarios: 'Agarre · Hombro',
+    material: 'Barra fija', tipo: 'Compuesto', icono: 'dominadas', tempo: '1-2-1-0', entorno: ['gimnasio', 'exterior'], nivel: 'Calistenia · tracción 1',
+    preparacion: 'Cuélgate de la barra con agarre algo más ancho que los hombros y brazos estirados.',
+    claves: ['Sin doblar los codos, baja los hombros alejándolos de las orejas.', 'Aguanta 2 s con el pecho algo hacia arriba.', 'Vuelve a colgar relajado, controlado.'],
+    errores: 'Doblar los codos · balancearse · soltar de golpe.',
+    seguridad: 'Base de todas las dominadas. Si el agarre falla, apoya los pies en un banco.',
+    alternativas: ['negativas-dominada', 'dominadas-asistidas']
+  },
+  {
+    id: 'negativas-dominada', nombre: 'Negativas de dominada', grupo: 'Espalda', secundarios: 'Bíceps · Core',
+    material: 'Barra fija', tipo: 'Compuesto', icono: 'dominadas', tempo: '5-0-0-1', entorno: ['gimnasio', 'exterior'], nivel: 'Calistenia · tracción 2',
+    preparacion: 'Sube a un banco o salta hasta tener la barbilla por encima de la barra.',
+    claves: ['Baja lo más despacio que puedas: 4–5 segundos.', 'Hombros abajo y cuerpo recto, sin balanceo.', 'Al llegar abajo, vuelve a subir con el banco.'],
+    errores: 'Dejarse caer de golpe al final · encoger los hombros.',
+    seguridad: 'Exigen mucho al codo: no hagas más de las series marcadas y descansa 2 min.',
+    alternativas: ['colgarse-activo', 'dominadas-asistidas']
+  },
+  {
+    id: 'flexiones-inclinadas', nombre: 'Flexiones inclinadas (manos en banco)', grupo: 'Pecho', secundarios: 'Tríceps · Core',
+    material: 'Peso corporal', tipo: 'Compuesto', icono: 'flexion', tempo: '2-0-1-0', entorno: ['gimnasio', 'casa', 'exterior'], nivel: 'Calistenia · empuje 1',
+    preparacion: 'Manos en un banco o barra a la altura de la cadera, algo más abiertas que los hombros. Cuerpo recto de talones a cabeza.',
+    claves: ['Baja el pecho hasta el banco.', 'Codos a unos 45° del cuerpo.', 'Empuja manteniendo el cuerpo como una tabla.'],
+    errores: 'Cadera caída o en pico · cabeza adelantada.',
+    seguridad: 'Cuanto más alto el apoyo, más fácil. Baja la altura poco a poco.',
+    alternativas: ['flexiones']
+  },
+  {
+    id: 'fondos-negativos', nombre: 'Fondos negativos en paralelas', grupo: 'Brazos', secundarios: 'Pecho · Hombro',
+    material: 'Paralelas', tipo: 'Compuesto', icono: 'fondos', tempo: '4-0-0-1', entorno: ['gimnasio', 'exterior'], nivel: 'Calistenia · empuje 3',
+    preparacion: 'Sube a las paralelas con brazos estirados (ayúdate de un banco). Hombros abajo.',
+    claves: ['Baja despacio, 4–5 s, hasta unos 90° de codo.', 'Tronco ligeramente inclinado adelante.', 'Vuelve arriba con ayuda de los pies.'],
+    errores: 'Bajar demasiado · hombros hacia las orejas · dejarse caer.',
+    seguridad: 'No bajes más de 90° de codo: protege el hombro. Para si notas dolor delante del hombro.',
+    alternativas: ['fondos-banco', 'fondos-paralelas']
+  },
+  {
+    id: 'l-sit-rodillas', nombre: 'L-sit con rodillas en paralelas', grupo: 'Core', secundarios: 'Hombro · Tríceps',
+    material: 'Paralelas', tipo: 'Isométrico', icono: 'fondos', tempo: 'aguantar', entorno: ['gimnasio', 'exterior'], nivel: 'Calistenia · core 2',
+    preparacion: 'Apoyado en paralelas o en el aparato de elevaciones, brazos estirados y hombros abajo.',
+    claves: ['Sube las rodillas al pecho y aguanta.', 'Empuja el suelo con las manos, hombros lejos de las orejas.', 'Respira normal.'],
+    errores: 'Hundirse entre los hombros · balancear las piernas.',
+    seguridad: 'Si molestan las muñecas, hazlo en el aparato con antebrazos apoyados.',
+    alternativas: ['hollow-hold', 'elevacion-piernas-colgado']
   }
 ];
 
   </script>
   <script>
 /* App Gym · ejercicios que tienen imagen de técnica incluida en la app. */
-window.FOTOS_EJ = ["ab-wheel", "aperturas-polea", "battle-rope", "burpees", "caminata-inclinada", "crunch-polea", "curl-banda", "curl-barra-ez", "curl-femoral", "curl-mancuernas", "curl-martillo", "dominadas", "dominadas-asistidas", "dominadas-neutras", "dominadas-supinas", "elevacion-piernas-colgado", "elevaciones-laterales", "elevaciones-laterales-polea", "extension-cuadriceps", "extension-triceps-cabeza", "extension-triceps-polea", "face-pull", "face-pull-banda", "farmer-walk", "flexiones", "flexiones-declinadas", "flexiones-diamante", "fondos-banco", "fondos-paralelas", "gemelos-pie", "hiit-bici", "hip-thrust", "hollow-hold", "jalon-pecho", "kettlebell-swing", "mountain-climbers", "pallof-press", "peso-muerto-rumano", "peso-muerto-rumano-mancuernas", "pike-push-up", "plancha", "plancha-lateral", "prensa", "press-banca-cerrado", "press-banca-plano", "press-inclinado-barra", "press-inclinado-mancuernas", "press-mancuernas-hombro", "press-militar", "puente-gluteo-unilateral", "pullover-polea", "remo-australiano", "remo-barra", "remo-mancuerna", "remo-maquina", "remo-polea", "saltos-cajon", "sentadilla-goblet", "sentadilla-pistol-asistida", "sentadilla-salto", "sentadilla-trasera", "sprints-cinta", "step-up", "v-sit", "zancadas"];
+window.FOTOS_EJ = ["ab-wheel", "aperturas-polea", "battle-rope", "burpees", "caminata-inclinada", "colgarse-activo", "contractor-pecho", "crunch-polea", "curl-banda", "curl-barra-ez", "curl-femoral", "curl-femoral-tumbado", "curl-inclinado", "curl-mancuernas", "curl-martillo", "curl-predicador", "dead-bug", "dominadas", "dominadas-asistidas", "dominadas-neutras", "dominadas-supinas", "elevacion-piernas-colgado", "elevaciones-laterales", "elevaciones-laterales-polea", "extension-cuadriceps", "extension-triceps-cabeza", "extension-triceps-polea", "face-pull", "face-pull-banda", "farmer-walk", "flexiones", "flexiones-declinadas", "flexiones-diamante", "flexiones-inclinadas", "fondos-banco", "fondos-negativos", "fondos-paralelas", "gemelos-pie", "gemelos-sentado", "hiit-bici", "hip-thrust", "hollow-hold", "jalon-agarre-estrecho", "jalon-pecho", "kettlebell-swing", "l-sit-rodillas", "mountain-climbers", "negativas-dominada", "pajaro-maquina", "pallof-press", "peso-muerto-rumano", "peso-muerto-rumano-mancuernas", "pike-push-up", "plancha", "plancha-lateral", "prensa", "press-arnold", "press-banca-cerrado", "press-banca-mancuernas", "press-banca-plano", "press-frances", "press-inclinado-barra", "press-inclinado-mancuernas", "press-mancuernas-hombro", "press-militar", "press-pecho-maquina", "puente-gluteo-unilateral", "pullover-polea", "remo-australiano", "remo-barra", "remo-mancuerna", "remo-maquina", "remo-pecho-apoyado", "remo-polea", "remo-t", "saltos-cajon", "sentadilla-bulgara", "sentadilla-frontal", "sentadilla-goblet", "sentadilla-hack", "sentadilla-pistol-asistida", "sentadilla-salto", "sentadilla-trasera", "sprints-cinta", "step-up", "v-sit", "zancadas"];
 
   </script>
   <script>
-/* App Gym · programa de 24 semanas (4 días por semana)
-   s = series · r = repeticiones (o segundos / metros / minutos según u) · rir = repeticiones en reserva
-   d = descanso en segundos · lado = por lado/pierna · circ = circuito */
+/* App Gym · programa de 24 semanas (4 días por semana) · v2.4
+   6 bloques de 4 semanas. La 4.ª semana de cada bloque es de descarga.
+   Rotación:
+   · Básicos (P): cambian de variante cada bloque (4 semanas), nunca la misma que el bloque anterior.
+   · Accesorios ([a, b]): alternan semana A (impares) y semana B (pares), y cambian con el bloque.
+   · Ningún ejercicio se repite dentro de la misma semana (lo comprueba tests).
+   · Día de pierna sin core. El core va al final de los días de empuje y tracción.
+   · Día 4 (después de pierna): circuito de tren superior y metabólico, con poca carga en piernas.
+   · Calistenia por niveles al inicio de empuje y tracción (nivel guardado en Ajustes). */
 (function () {
-  'use strict';
-
   const BLOQUES = [
     { n: 1, fase: 'base', nombre: 'Base', desde: 1, hasta: 4 },
     { n: 2, fase: 'base', nombre: 'Base', desde: 5, hasta: 8 },
     { n: 3, fase: 'fuerza', nombre: 'Fuerza', desde: 9, hasta: 12 },
     { n: 4, fase: 'fuerza', nombre: 'Fuerza', desde: 13, hasta: 16 },
     { n: 5, fase: 'hipertrofia', nombre: 'Hipertrofia', desde: 17, hasta: 20 },
-    { n: 6, fase: 'hipertrofia', nombre: 'Definición', desde: 21, hasta: 24 }
+    { n: 6, fase: 'definicion', nombre: 'Definición', desde: 21, hasta: 24 }
   ];
 
   const REGLAS = {
-    base: '8–12 reps · RIR 2 · descansos 90–120 s. Cuando completes todas las series en el tope de repeticiones, la app te propone subir peso (+2,5 kg barra, +2 kg mancuernas) o +1 rep en peso corporal.',
-    fuerza: 'Básicos a 5–8 reps · RIR 1–2 (sentadilla, peso muerto rumano y remo con barra siempre RIR 2) · descansos 2–3 min. Accesorios igual que en Base. Nunca al fallo.',
-    hipertrofia: 'Más volumen y variantes · 10–15 reps · RIR 1–2 · descansos 60–90 s. El HIIT del día 4 pasa a ser recomendado.'
+    base: 'Básicos 6–10 reps · RIR 2 · descanso 2 min. Accesorios 10–15 reps. Cuando completes todas las series en el tope del rango, la app sube el peso (+2,5 kg barra, +2 kg mancuernas) o +1 rep en peso corporal.',
+    fuerza: 'Básicos 5–8 reps · RIR 1–2 (sentadilla, peso muerto rumano y remos siempre RIR 2) · descanso 2–3 min. Accesorios 10–12 reps. Nunca al fallo.',
+    hipertrofia: 'Básicos 8–12 reps · RIR 1 · descanso 90–120 s. Accesorios 12–15 reps. Más volumen y variantes. El HIIT del día 4 pasa a ser recomendado.',
+    definicion: 'Ritmo alto: básicos 8–12 reps · RIR 1 · descanso 90 s. Accesorios 12–20 reps con descansos cortos. Mantén la fuerza mientras pierdes grasa.'
   };
 
-  const CAL = {
-    1: ['5 min de bici o remo suave', 'Rotaciones de hombro con banda · 2 × 15', 'Flexiones en pared · 1 × 10', 'Series de aproximación en press banca: 50 % × 8 · 70 % × 4 · 85 % × 2'],
-    2: ['5 min de remo o bici suave', 'Colgarse de la barra · 2 × 20 s', 'Face pull ligero · 1 × 15', 'Series de aproximación en el primer ejercicio: 50 % × 8 · 70 % × 4'],
-    3: ['5 min de bici suave', 'Movilidad de cadera y tobillo · 2 min', 'Puente de glúteo · 1 × 12', 'Series de aproximación en sentadilla: barra × 10 · 50 % × 8 · 70 % × 4 · 85 % × 2'],
-    4: ['5 min de bici o comba suave', 'Sentadillas sin peso · 1 × 15', 'Kettlebell swing ligero · 1 × 10', 'Plancha · 20 s']
+  // Series, reps, RIR y descanso según el papel del ejercicio y la fase
+  const DOSIS = {
+    P: { base: [4, '6–10', 2, 120], fuerza: [4, '5–8', 1, 180], hipertrofia: [4, '8–12', 1, 120], definicion: [3, '8–12', 1, 90] },
+    S: { base: [3, '8–12', 2, 90], fuerza: [3, '6–10', 2, 120], hipertrofia: [3, '10–12', 1, 90], definicion: [3, '10–15', 1, 75] },
+    A: { base: [3, '10–15', 2, 60], fuerza: [3, '10–12', 2, 60], hipertrofia: [3, '12–15', 1, 60], definicion: [3, '12–20', 1, 45] }
   };
-  const CALMA = ['Caminar 2–3 min hasta normalizar la respiración', 'Estiramiento suave de los músculos trabajados · 2–3 min', 'Respiración lenta: 5 respiraciones profundas'];
+  // Básicos que siempre van con RIR 2 (técnica exigente con la espalda)
+  const RIR2 = ['sentadilla-trasera', 'sentadilla-frontal', 'peso-muerto-rumano', 'remo-barra', 'remo-t'];
 
-  /* ───────── Días por fase (gimnasio) ───────── */
-  const GIM = {
-    base: {
-      1: { nombre: 'Push', titulo: 'Pecho · Hombro · Tríceps', min: 70, items: [
-        { ej: 'press-banca-plano', s: 4, r: '8–10', rir: 2, d: 120 },
-        { ej: 'press-inclinado-mancuernas', s: 3, r: '10–12', rir: 2, d: 90 },
-        { ej: 'aperturas-polea', s: 3, r: '12–15', rir: 2, d: 60 },
-        { ej: 'press-militar', s: 3, r: '8–10', rir: 2, d: 120 },
-        { ej: 'elevaciones-laterales', s: 4, r: '12–15', rir: 2, d: 60 },
-        { ej: 'press-banca-cerrado', s: 3, r: '8–12', rir: 2, d: 90 },
-        { ej: 'extension-triceps-polea', s: 3, r: '10–12', rir: 2, d: 60 },
-        { ej: 'caminata-inclinada', s: 1, r: '10–15', u: 'min', d: 0 }
-      ] },
-      2: { nombre: 'Pull', titulo: 'Espalda · Bíceps · Core', min: 75, items: [
-        { ej: 'dominadas', s: 4, r: '8–12', rir: 2, d: 120 },
-        { ej: 'remo-barra', s: 4, r: '8–10', rir: 2, d: 120 },
-        { ej: 'remo-mancuerna', s: 3, r: '10–12', rir: 2, d: 90, lado: true },
-        { ej: 'pullover-polea', s: 3, r: '10–12', rir: 2, d: 60 },
-        { ej: 'face-pull', s: 3, r: '15', rir: 2, d: 60 },
-        { ej: 'curl-barra-ez', s: 3, r: '8–10', rir: 2, d: 60 },
-        { ej: 'curl-martillo', s: 3, r: '10–12', rir: 2, d: 60 },
-        { ej: 'plancha', s: 3, r: '45–60', u: 'seg', d: 45 },
-        { ej: 'crunch-polea', s: 3, r: '12–15', rir: 2, d: 45 }
-      ] },
-      3: { nombre: 'Pierna', titulo: 'Cuádriceps · Isquios · Core', min: 80, items: [
-        { ej: 'sentadilla-trasera', s: 4, r: '8–10', rir: 2, d: 150 },
-        { ej: 'prensa', s: 3, r: '10–12', rir: 2, d: 120 },
-        { ej: 'peso-muerto-rumano', s: 4, r: '8–10', rir: 2, d: 150 },
-        { ej: 'zancadas', s: 3, r: '10', rir: 2, d: 90, lado: true },
-        { ej: 'curl-femoral', s: 4, r: '10–12', rir: 2, d: 60 },
-        { ej: 'extension-cuadriceps', s: 3, r: '12–15', rir: 2, d: 60 },
-        { ej: 'gemelos-pie', s: 4, r: '12–15', rir: 2, d: 45 },
-        { ej: 'elevacion-piernas-colgado', s: 3, r: '10–15', rir: 2, d: 45 },
-        { ej: 'ab-wheel', s: 3, r: '6–10', rir: 2, d: 60 }
-      ] },
-      4: { nombre: 'Full body', titulo: 'Metabólico · Fuerza · Potencia', min: 45, circuito: true, items: [
-        { ej: 'sentadilla-goblet', s: 4, r: '12', d: 20, circ: 'A' },
-        { ej: 'remo-polea', s: 4, r: '12', d: 20, circ: 'A' },
-        { ej: 'flexiones', s: 4, r: '12–15', d: 20, circ: 'A' },
-        { ej: 'peso-muerto-rumano-mancuernas', s: 4, r: '12', d: 90, circ: 'A' },
-        { ej: 'kettlebell-swing', s: 3, r: '15', d: 20, circ: 'B' },
-        { ej: 'battle-rope', s: 3, r: '30', u: 'seg', d: 20, circ: 'B' },
-        { ej: 'farmer-walk', s: 3, r: '40', u: 'm', d: 20, circ: 'B' },
-        { ej: 'plancha', s: 3, r: '45', u: 'seg', d: 90, circ: 'B' },
-        { ej: 'hiit-bici', s: 1, r: '10–15', u: 'min', d: 0, opcional: true }
-      ] }
-    },
-    fuerza: {
-      1: { nombre: 'Push', titulo: 'Fuerza · Pecho · Hombro', min: 75, items: [
-        { ej: 'press-banca-plano', s: 5, r: '5–6', rir: 2, d: 180 },
-        { ej: 'press-militar', s: 4, r: '6–8', rir: 2, d: 150 },
-        { ej: 'press-inclinado-mancuernas', s: 3, r: '8–10', rir: 2, d: 90 },
-        { ej: 'elevaciones-laterales', s: 4, r: '12–15', rir: 2, d: 60 },
-        { ej: 'press-banca-cerrado', s: 3, r: '6–8', rir: 2, d: 120 },
-        { ej: 'extension-triceps-polea', s: 3, r: '10–12', rir: 2, d: 60 },
-        { ej: 'caminata-inclinada', s: 1, r: '10–15', u: 'min', d: 0 }
-      ] },
-      2: { nombre: 'Pull', titulo: 'Fuerza · Espalda · Bíceps', min: 75, items: [
-        { ej: 'dominadas', s: 5, r: '5–8', rir: 2, d: 150 },
-        { ej: 'remo-barra', s: 4, r: '6–8', rir: 2, d: 150 },
-        { ej: 'remo-mancuerna', s: 3, r: '8–10', rir: 2, d: 90, lado: true },
-        { ej: 'face-pull', s: 3, r: '15', rir: 2, d: 60 },
-        { ej: 'curl-barra-ez', s: 4, r: '6–8', rir: 2, d: 90 },
-        { ej: 'curl-martillo', s: 3, r: '8–10', rir: 2, d: 60 },
-        { ej: 'plancha', s: 3, r: '45–60', u: 'seg', d: 45 },
-        { ej: 'pallof-press', s: 3, r: '10', rir: 2, d: 45, lado: true }
-      ] },
-      3: { nombre: 'Pierna', titulo: 'Fuerza · Cuádriceps · Glúteo', min: 80, items: [
-        { ej: 'sentadilla-trasera', s: 5, r: '5–6', rir: 2, d: 180 },
-        { ej: 'peso-muerto-rumano', s: 4, r: '6–8', rir: 2, d: 180 },
-        { ej: 'prensa', s: 3, r: '8–10', rir: 2, d: 120 },
-        { ej: 'hip-thrust', s: 3, r: '8–10', rir: 2, d: 90 },
-        { ej: 'curl-femoral', s: 4, r: '8–10', rir: 2, d: 60 },
-        { ej: 'gemelos-pie', s: 4, r: '10–12', rir: 2, d: 45 },
-        { ej: 'ab-wheel', s: 3, r: '8–10', rir: 2, d: 60 }
-      ] },
-      4: { nombre: 'Full body', titulo: 'Metabólico · Potencia', min: 45, circuito: true, items: [
-        { ej: 'sentadilla-goblet', s: 4, r: '10', d: 20, circ: 'A' },
-        { ej: 'remo-polea', s: 4, r: '10', d: 20, circ: 'A' },
-        { ej: 'flexiones', s: 4, r: '12–15', d: 20, circ: 'A' },
-        { ej: 'hip-thrust', s: 4, r: '10', d: 90, circ: 'A' },
-        { ej: 'kettlebell-swing', s: 3, r: '15', d: 20, circ: 'B' },
-        { ej: 'battle-rope', s: 3, r: '30', u: 'seg', d: 20, circ: 'B' },
-        { ej: 'farmer-walk', s: 3, r: '40', u: 'm', d: 20, circ: 'B' },
-        { ej: 'plancha-lateral', s: 3, r: '30', u: 'seg', d: 90, circ: 'B', lado: true },
-        { ej: 'hiit-bici', s: 1, r: '10–15', u: 'min', d: 0, opcional: true }
-      ] }
-    },
-    hipertrofia: {
-      1: { nombre: 'Push', titulo: 'Pecho · Hombro · Tríceps', min: 70, items: [
-        { ej: 'press-inclinado-mancuernas', s: 4, r: '8–10', rir: 2, d: 90 },
-        { ej: 'press-banca-plano', s: 3, r: '8–10', rir: 2, d: 120 },
-        { ej: 'aperturas-polea', s: 3, r: '12–15', rir: 1, d: 60 },
-        { ej: 'press-mancuernas-hombro', s: 3, r: '10–12', rir: 2, d: 90 },
-        { ej: 'elevaciones-laterales-polea', s: 4, r: '12–15', rir: 1, d: 45, lado: true },
-        { ej: 'extension-triceps-cabeza', s: 3, r: '10–12', rir: 1, d: 60 },
-        { ej: 'extension-triceps-polea', s: 3, r: '12–15', rir: 1, d: 45 },
-        { ej: 'caminata-inclinada', s: 1, r: '15', u: 'min', d: 0 }
-      ] },
-      2: { nombre: 'Pull', titulo: 'Espalda · Bíceps · Core', min: 75, items: [
-        { ej: 'jalon-pecho', s: 4, r: '10–12', rir: 2, d: 90 },
-        { ej: 'remo-polea', s: 4, r: '10–12', rir: 2, d: 90 },
-        { ej: 'remo-mancuerna', s: 3, r: '10–12', rir: 1, d: 60, lado: true },
-        { ej: 'pullover-polea', s: 3, r: '12–15', rir: 1, d: 60 },
-        { ej: 'face-pull', s: 3, r: '15–20', rir: 1, d: 45 },
-        { ej: 'curl-mancuernas', s: 3, r: '10–12', rir: 1, d: 60 },
-        { ej: 'curl-martillo', s: 3, r: '12–15', rir: 1, d: 45 },
-        { ej: 'crunch-polea', s: 3, r: '12–15', rir: 1, d: 45 },
-        { ej: 'plancha-lateral', s: 3, r: '30–40', u: 'seg', d: 30, lado: true }
-      ] },
-      3: { nombre: 'Pierna', titulo: 'Cuádriceps · Isquios · Core', min: 80, items: [
-        { ej: 'sentadilla-trasera', s: 4, r: '8–10', rir: 2, d: 150 },
-        { ej: 'peso-muerto-rumano', s: 3, r: '10–12', rir: 2, d: 120 },
-        { ej: 'prensa', s: 3, r: '12–15', rir: 1, d: 90 },
-        { ej: 'zancadas', s: 3, r: '12', rir: 1, d: 60, lado: true },
-        { ej: 'curl-femoral', s: 4, r: '12–15', rir: 1, d: 60 },
-        { ej: 'extension-cuadriceps', s: 3, r: '15', rir: 1, d: 45 },
-        { ej: 'gemelos-pie', s: 4, r: '15–20', rir: 1, d: 45 },
-        { ej: 'elevacion-piernas-colgado', s: 3, r: '12–15', rir: 1, d: 45 }
-      ] },
-      4: { nombre: 'Full body', titulo: 'Metabólico · Quemar grasa', min: 50, circuito: true, items: [
-        { ej: 'sentadilla-goblet', s: 4, r: '15', d: 15, circ: 'A' },
-        { ej: 'remo-polea', s: 4, r: '15', d: 15, circ: 'A' },
-        { ej: 'flexiones', s: 4, r: '15', d: 15, circ: 'A' },
-        { ej: 'peso-muerto-rumano-mancuernas', s: 4, r: '15', d: 75, circ: 'A' },
-        { ej: 'kettlebell-swing', s: 3, r: '20', d: 15, circ: 'B' },
-        { ej: 'battle-rope', s: 3, r: '30', u: 'seg', d: 15, circ: 'B' },
-        { ej: 'farmer-walk', s: 3, r: '60', u: 'm', d: 15, circ: 'B' },
-        { ej: 'mountain-climbers', s: 3, r: '40', u: 'seg', d: 75, circ: 'B' },
-        { ej: 'hiit-bici', s: 1, r: '10–15', u: 'min', d: 0 }
-      ] }
-    }
+  // Core y cardio: dosis fija por ejercicio
+  const FIJOS = {
+    'plancha': { s: 3, r: '40–60', u: 'seg', d: 45 },
+    'plancha-lateral': { s: 3, r: '30–45', u: 'seg', d: 45, lado: true },
+    'crunch-polea': { s: 3, r: '12–15', rir: 2, d: 45 },
+    'elevacion-piernas-colgado': { s: 3, r: '8–12', rir: 2, d: 60 },
+    'ab-wheel': { s: 3, r: '6–10', rir: 2, d: 60 },
+    'pallof-press': { s: 3, r: '10–12', rir: 2, d: 45, lado: true },
+    'dead-bug': { s: 3, r: '8–10', rir: 2, d: 45, lado: true },
+    'caminata-inclinada': { s: 1, r: '10–15', u: 'min', d: 0, opcional: true },
+    'hiit-bici': { s: 1, r: '10–15', u: 'min', d: 0 }
   };
+  // Lado a lado (se registra por lado)
+  const LADO = ['remo-mancuerna', 'sentadilla-bulgara', 'zancadas', 'step-up'];
 
-  /* ───────── Variante exterior / calistenia (igual en todas las fases) ───────── */
-  const EXT = {
-    1: { nombre: 'Push', titulo: 'Exterior · Empuje', min: 60, items: [
-      { ej: 'flexiones', s: 4, r: '8–15', rir: 2, d: 90 },
-      { ej: 'flexiones-declinadas', s: 4, r: '8–12', rir: 2, d: 90 },
-      { ej: 'fondos-paralelas', s: 4, r: '6–12', rir: 2, d: 90 },
-      { ej: 'pike-push-up', s: 3, r: '8–12', rir: 2, d: 60 },
-      { ej: 'flexiones-diamante', s: 3, r: '8–15', rir: 2, d: 60 },
-      { ej: 'fondos-banco', s: 3, r: '10–15', rir: 2, d: 60 },
-      { ej: 'extension-triceps-cabeza', s: 3, r: '10–15', rir: 2, d: 60 },
-      { ej: 'plancha', s: 3, r: '45–60', u: 'seg', d: 45 }
+  /* Calistenia por niveles (principiante). Subes de nivel al completar todas las series en el tope. */
+  const CALISTENIA = {
+    traccion: { nombre: 'Tracción', niveles: [
+      { ej: 'colgarse-activo', s: 3, r: '6–10', d: 90 },
+      { ej: 'negativas-dominada', s: 3, r: '3–5', d: 120 },
+      { ej: 'dominadas-asistidas', s: 3, r: '5–8', d: 120 },
+      { ej: 'dominadas', s: 3, r: '3–6', d: 150 }
     ] },
-    2: { nombre: 'Pull', titulo: 'Exterior · Tracción', min: 60, items: [
-      { ej: 'dominadas', s: 4, r: '6–10', rir: 2, d: 90 },
-      { ej: 'dominadas-supinas', s: 4, r: '6–10', rir: 2, d: 90 },
-      { ej: 'remo-australiano', s: 4, r: '8–12', rir: 2, d: 90 },
-      { ej: 'dominadas-neutras', s: 3, r: '8–12', rir: 2, d: 90 },
-      { ej: 'curl-banda', s: 3, r: '10–15', rir: 2, d: 60 },
-      { ej: 'face-pull-banda', s: 3, r: '15–20', rir: 2, d: 45 },
-      { ej: 'hollow-hold', s: 3, r: '30–45', u: 'seg', d: 45 }
+    empuje: { nombre: 'Empuje', niveles: [
+      { ej: 'flexiones-inclinadas', s: 3, r: '10–15', d: 90 },
+      { ej: 'flexiones', s: 3, r: '8–15', d: 90 },
+      { ej: 'fondos-negativos', s: 3, r: '3–5', d: 120 },
+      { ej: 'fondos-paralelas', s: 3, r: '5–10', d: 120 }
     ] },
-    3: { nombre: 'Pierna', titulo: 'Exterior · Tren inferior', min: 60, items: [
-      { ej: 'sentadilla-pistol-asistida', s: 4, r: '6–10', rir: 2, d: 90, lado: true },
-      { ej: 'sentadilla-salto', s: 4, r: '8–12', rir: 2, d: 90 },
-      { ej: 'zancadas', s: 4, r: '10–12', rir: 2, d: 90, lado: true },
-      { ej: 'step-up', s: 3, r: '10–12', rir: 2, d: 60, lado: true },
-      { ej: 'puente-gluteo-unilateral', s: 3, r: '10–15', rir: 2, d: 60, lado: true },
-      { ej: 'gemelos-pie', s: 4, r: '15–20', rir: 2, d: 45 },
-      { ej: 'v-sit', s: 3, r: '30–45', u: 'seg', d: 45 },
-      { ej: 'elevacion-piernas-colgado', s: 3, r: '10–15', rir: 2, d: 45 }
-    ] },
-    4: { nombre: 'Full body', titulo: 'Exterior · Metabólico', min: 45, circuito: true, items: [
-      { ej: 'burpees', s: 4, r: '10', d: 20, circ: 'A' },
-      { ej: 'dominadas', s: 4, r: '8–10', d: 20, circ: 'A' },
-      { ej: 'flexiones', s: 4, r: '15', d: 20, circ: 'A' },
-      { ej: 'zancadas', s: 4, r: '10', d: 20, circ: 'A', lado: true },
-      { ej: 'mountain-climbers', s: 4, r: '40', u: 'seg', d: 90, circ: 'A' },
-      { ej: 'fondos-paralelas', s: 3, r: '12', d: 20, circ: 'B' },
-      { ej: 'saltos-cajon', s: 3, r: '12', d: 20, circ: 'B' },
-      { ej: 'remo-australiano', s: 3, r: '12', d: 20, circ: 'B' },
-      { ej: 'plancha-lateral', s: 3, r: '30–40', u: 'seg', d: 90, circ: 'B', lado: true }
+    core: { nombre: 'Core', niveles: [
+      { ej: 'hollow-hold', s: 3, r: '20–30', u: 'seg', d: 45 },
+      { ej: 'l-sit-rodillas', s: 3, r: '10–20', u: 'seg', d: 60 },
+      { ej: 'v-sit', s: 3, r: '15–30', u: 'seg', d: 60 }
     ] }
   };
 
-  window.PROGRAMA = { SEMANAS: 24, BLOQUES: BLOQUES, REGLAS: REGLAS, GIM: GIM, EXT: EXT, CAL: CAL, CALMA: CALMA };
+  /* ───────── Plan por bloque y día ─────────
+     ['P', ej] básico · ['S', ej] secundario · ['A', ej] accesorio · ['C', ej] core/cardio con dosis fija
+     ej puede ser [semanaA, semanaB] · { cal: 'empuje' } bloque de calistenia */
+  const CORE = {
+    impar: { d1: ['C', ['pallof-press', 'dead-bug']], d2: [['C', ['crunch-polea', 'ab-wheel']], ['C', ['plancha-lateral', 'elevacion-piernas-colgado']]] },
+    par: { d1: ['C', ['plancha', 'pallof-press']], d2: [['C', ['ab-wheel', 'crunch-polea']], ['C', ['elevacion-piernas-colgado', 'dead-bug']]] }
+  };
+  function push(b, lista) {
+    const c = CORE[b % 2 ? 'impar' : 'par'];
+    return { nombre: 'Push', titulo: 'Pecho · Hombro · Tríceps · Core', min: 75,
+      items: [{ cal: 'empuje' }].concat(lista, [{ cal: 'core' }, c.d1, ['C', 'caminata-inclinada']]) };
+  }
+  function pull(b, lista) {
+    const c = CORE[b % 2 ? 'impar' : 'par'];
+    return { nombre: 'Pull', titulo: 'Espalda · Bíceps · Core', min: 75, items: [{ cal: 'traccion' }].concat(lista, c.d2) };
+  }
+  function pierna(lista) { return { nombre: 'Pierna', titulo: 'Cuádriceps · Glúteo · Isquios', min: 70, items: lista }; }
+  function full(b) {
+    const impar = b % 2;
+    const s = b <= 2 ? 3 : 4;
+    return { nombre: 'Full body', titulo: 'Tren superior · Metabólico (piernas ligeras)', min: 45, circuito: true, items: [
+      { ej: impar ? ['fondos-banco', 'flexiones-diamante'] : ['flexiones-diamante', 'fondos-banco'], s: s, r: '8–15', d: 20, circ: 'A' },
+      { ej: impar ? ['remo-polea', 'remo-australiano'] : ['remo-australiano', 'remo-polea'], s: s, r: '10–12', d: 20, circ: 'A' },
+      { ej: 'face-pull-banda', s: s, r: '15–20', d: 20, circ: 'A' },
+      { ej: 'farmer-walk', s: s, r: '40', u: 'm', d: 90, circ: 'A' },
+      { ej: ['battle-rope', 'burpees'], s: s, r: ['30', '8–10'], u: ['seg', ''], d: 20, circ: 'B' },
+      { ej: ['mountain-climbers', 'battle-rope'], s: s, r: '30', u: 'seg', d: 90, circ: 'B' },
+      { ej: 'hiit-bici', s: 1, r: '10–15', u: 'min', d: 0, opcional: b <= 4 }
+    ] };
+  }
+
+  const PLAN = {
+    1: {
+      1: push(1, [['P', 'press-banca-plano'], ['P', 'press-militar'], ['S', ['press-inclinado-mancuernas', 'press-pecho-maquina']], ['A', ['aperturas-polea', 'contractor-pecho']], ['A', ['elevaciones-laterales', 'elevaciones-laterales-polea']], ['A', ['extension-triceps-polea', 'press-frances']]]),
+      2: pull(1, [['P', 'jalon-pecho'], ['P', 'remo-barra'], ['S', ['remo-mancuerna', 'remo-pecho-apoyado']], ['A', ['face-pull', 'pajaro-maquina']], ['A', ['curl-barra-ez', 'curl-inclinado']], ['A', ['curl-martillo', 'pullover-polea']]]),
+      3: pierna([['P', 'sentadilla-trasera'], ['P', 'peso-muerto-rumano'], ['S', ['prensa', 'sentadilla-bulgara']], ['A', ['curl-femoral', 'curl-femoral-tumbado']], ['A', ['extension-cuadriceps', 'step-up']], ['A', ['gemelos-pie', 'gemelos-sentado']]]),
+      4: full(1)
+    },
+    2: {
+      1: push(2, [['P', 'press-inclinado-barra'], ['P', 'press-mancuernas-hombro'], ['S', ['press-banca-mancuernas', 'press-pecho-maquina']], ['A', ['contractor-pecho', 'aperturas-polea']], ['A', ['elevaciones-laterales-polea', 'elevaciones-laterales']], ['A', ['extension-triceps-cabeza', 'extension-triceps-polea']]]),
+      2: pull(2, [['P', 'jalon-agarre-estrecho'], ['P', 'remo-t'], ['S', ['remo-maquina', 'remo-mancuerna']], ['A', ['pajaro-maquina', 'face-pull']], ['A', ['curl-predicador', 'curl-mancuernas']], ['A', ['pullover-polea', 'curl-martillo']]]),
+      3: pierna([['P', 'sentadilla-hack'], ['P', 'hip-thrust'], ['S', ['zancadas', 'prensa']], ['A', ['curl-femoral-tumbado', 'curl-femoral']], ['A', ['extension-cuadriceps', 'sentadilla-bulgara']], ['A', ['gemelos-sentado', 'gemelos-pie']]]),
+      4: full(2)
+    },
+    3: {
+      1: push(3, [['P', 'press-banca-plano'], ['P', 'press-militar'], ['S', ['press-inclinado-mancuernas', 'press-banca-cerrado']], ['A', ['elevaciones-laterales', 'elevaciones-laterales-polea']], ['A', ['press-frances', 'extension-triceps-polea']]]),
+      2: pull(3, [['P', 'jalon-pecho'], ['P', 'remo-barra'], ['S', ['remo-pecho-apoyado', 'remo-maquina']], ['A', ['face-pull', 'pajaro-maquina']], ['A', ['curl-barra-ez', 'curl-martillo']]]),
+      3: pierna([['P', 'sentadilla-trasera'], ['P', 'peso-muerto-rumano'], ['S', ['prensa', 'sentadilla-hack']], ['A', ['curl-femoral', 'curl-femoral-tumbado']], ['A', ['gemelos-pie', 'gemelos-sentado']]]),
+      4: full(3)
+    },
+    4: {
+      1: push(4, [['P', 'press-inclinado-barra'], ['P', 'press-mancuernas-hombro'], ['S', ['press-banca-mancuernas', 'press-banca-cerrado']], ['A', ['elevaciones-laterales-polea', 'elevaciones-laterales']], ['A', ['extension-triceps-polea', 'extension-triceps-cabeza']]]),
+      2: pull(4, [['P', 'jalon-agarre-estrecho'], ['P', 'remo-t'], ['S', ['remo-mancuerna', 'remo-pecho-apoyado']], ['A', ['pajaro-maquina', 'face-pull']], ['A', ['curl-inclinado', 'curl-predicador']]]),
+      3: pierna([['P', 'sentadilla-frontal'], ['P', 'hip-thrust'], ['S', ['sentadilla-bulgara', 'prensa']], ['A', ['curl-femoral-tumbado', 'curl-femoral']], ['A', ['gemelos-sentado', 'gemelos-pie']]]),
+      4: full(4)
+    },
+    5: {
+      1: push(5, [['P', 'press-banca-mancuernas'], ['P', 'press-arnold'], ['S', ['press-inclinado-barra', 'press-pecho-maquina']], ['A', ['aperturas-polea', 'contractor-pecho']], ['A', ['elevaciones-laterales', 'elevaciones-laterales-polea']], ['A', ['extension-triceps-cabeza', 'press-frances']]]),
+      2: pull(5, [['P', 'jalon-pecho'], ['P', 'remo-pecho-apoyado'], ['S', ['remo-maquina', 'remo-mancuerna']], ['A', ['face-pull', 'pajaro-maquina']], ['A', ['curl-mancuernas', 'curl-barra-ez']], ['A', ['curl-martillo', 'pullover-polea']]]),
+      3: pierna([['P', 'sentadilla-hack'], ['P', 'peso-muerto-rumano-mancuernas'], ['S', ['sentadilla-bulgara', 'zancadas']], ['A', ['curl-femoral', 'curl-femoral-tumbado']], ['A', ['extension-cuadriceps', 'step-up']], ['A', ['gemelos-pie', 'gemelos-sentado']]]),
+      4: full(5)
+    },
+    6: {
+      1: push(6, [['P', 'press-banca-plano'], ['P', 'press-mancuernas-hombro'], ['S', ['press-inclinado-mancuernas', 'press-pecho-maquina']], ['A', ['contractor-pecho', 'aperturas-polea']], ['A', ['elevaciones-laterales-polea', 'elevaciones-laterales']], ['A', ['extension-triceps-polea', 'press-frances']]]),
+      2: pull(6, [['P', 'jalon-agarre-estrecho'], ['P', 'remo-barra'], ['S', ['remo-mancuerna', 'remo-pecho-apoyado']], ['A', ['pajaro-maquina', 'face-pull']], ['A', ['curl-predicador', 'curl-inclinado']], ['A', ['pullover-polea', 'curl-martillo']]]),
+      3: pierna([['P', 'sentadilla-trasera'], ['P', 'peso-muerto-rumano'], ['S', ['prensa', 'zancadas']], ['A', ['curl-femoral-tumbado', 'curl-femoral']], ['A', ['extension-cuadriceps', 'step-up']], ['A', ['gemelos-sentado', 'gemelos-pie']]]),
+      4: full(6)
+    }
+  };
+
+  /* Orden A/B entre bloques: si la semana A de un bloque repite un accesorio de la última
+     semana (B) del bloque anterior, se intercambian A y B para que nunca toque dos semanas seguidas. */
+  (function ordenarAB() {
+    let prevB = new Set();
+    for (let b = 1; b <= 6; b++) {
+      const estaB = new Set();
+      [1, 2, 3].forEach(function (d) {
+        PLAN[b][d].items.forEach(function (x) {
+          if (!Array.isArray(x) || (x[0] !== 'S' && x[0] !== 'A') || !Array.isArray(x[1])) return;
+          if (prevB.has(x[1][0]) && !prevB.has(x[1][1])) x[1] = [x[1][1], x[1][0]];
+          estaB.add(x[1][1]);
+        });
+      });
+      prevB = estaB;
+    }
+  })();
+
+  /* ───────── Variante exterior / calistenia (principiante, por niveles) ───────── */
+  const EXT = {
+    1: { nombre: 'Push', titulo: 'Exterior · Empuje', min: 50, items: [
+      { cal: 'empuje' },
+      { ej: 'pike-push-up', s: 3, r: '6–10', rir: 2, d: 90 },
+      { ej: 'fondos-banco', s: 3, r: '10–15', rir: 2, d: 60 },
+      { cal: 'core' },
+      { ej: 'plancha', s: 3, r: '30–45', u: 'seg', d: 45 }
+    ] },
+    2: { nombre: 'Pull', titulo: 'Exterior · Tracción', min: 50, items: [
+      { cal: 'traccion' },
+      { ej: 'remo-australiano', s: 4, r: '8–12', rir: 2, d: 90 },
+      { ej: 'face-pull-banda', s: 3, r: '15–20', rir: 2, d: 45 },
+      { ej: 'curl-banda', s: 3, r: '12–15', rir: 2, d: 45 },
+      { ej: 'dead-bug', s: 3, r: '8–10', rir: 2, d: 45, lado: true }
+    ] },
+    3: { nombre: 'Pierna', titulo: 'Exterior · Tren inferior', min: 55, items: [
+      { ej: 'sentadilla-pistol-asistida', s: 4, r: '6–10', rir: 2, d: 90, lado: true },
+      { ej: 'sentadilla-salto', s: 3, r: '8–10', rir: 2, d: 90 },
+      { ej: 'zancadas', s: 3, r: '10–12', rir: 2, d: 90, lado: true },
+      { ej: 'step-up', s: 3, r: '10–12', rir: 2, d: 60, lado: true },
+      { ej: 'puente-gluteo-unilateral', s: 3, r: '10–15', rir: 2, d: 60, lado: true },
+      { ej: 'gemelos-pie', s: 4, r: '15–20', rir: 2, d: 45 }
+    ] },
+    4: { nombre: 'Full body', titulo: 'Exterior · Metabólico (piernas ligeras)', min: 40, circuito: true, items: [
+      { ej: 'burpees', s: 4, r: '8–10', d: 20, circ: 'A' },
+      { ej: 'mountain-climbers', s: 4, r: '30', u: 'seg', d: 20, circ: 'A' },
+      { ej: 'plancha-lateral', s: 4, r: '30', u: 'seg', d: 90, circ: 'A', lado: true }
+    ] }
+  };
+
+  const CAL = {
+    1: ['5 min de bici o remo suave', 'Rotaciones de hombro con banda · 2 × 15', 'Colgarse de la barra · 2 × 20 s', 'Series de aproximación en el primer básico: 50 % × 8 · 70 % × 4 · 85 % × 2'],
+    2: ['5 min de remo o bici suave', 'Colgarse de la barra · 2 × 20 s', 'Face pull ligero · 1 × 15', 'Series de aproximación en el primer básico: 50 % × 8 · 70 % × 4'],
+    3: ['5 min de bici suave', 'Movilidad de cadera y tobillo · 2 min', 'Puente de glúteo · 1 × 12', 'Series de aproximación en sentadilla: barra × 10 · 50 % × 8 · 70 % × 4 · 85 % × 2'],
+    4: ['5 min de bici o comba suave', 'Rotaciones de hombro con banda · 1 × 15', 'Flexiones en pared · 1 × 10', 'Plancha · 20 s']
+  };
+  const CALMA = ['Caminar 2–3 min hasta normalizar la respiración', 'Estiramiento suave de los músculos trabajados · 2–3 min', 'Respiración lenta: 5 respiraciones profundas'];
+
+  window.PROGRAMA = { SEMANAS: 24, BLOQUES: BLOQUES, REGLAS: REGLAS, DOSIS: DOSIS, RIR2: RIR2, FIJOS: FIJOS, LADO: LADO,
+    CALISTENIA: CALISTENIA, PLAN: PLAN, EXT: EXT, CAL: CAL, CALMA: CALMA };
 })();
 
   </script>
@@ -1581,6 +1788,11 @@ window.FOTOS_EJ = ["ab-wheel", "aperturas-polea", "battle-rope", "burpees", "cam
     sonido: true, pantalla: true, incBarra: 2.5, incMancuerna: 2,
     objEntreno: { kcal: 2000, p: 150, c: 100, g: 110 },
     objDescanso: { kcal: 1800, p: 150, c: 40, g: 115 },
+    // v2.4 · objetivo y calistenia
+    objetivo: 'definicion',
+    volEntreno: { kcal: 2580, p: 150, c: 280, g: 95 },
+    volDescanso: { kcal: 2310, p: 150, c: 180, g: 110 },
+    calistenia: { empuje: 1, traccion: 1, core: 1 },
     ultimaCopia: null
   };
   A.ajustes = Object.assign({}, A.AJUSTES_DEF);
@@ -1633,27 +1845,16 @@ window.FOTOS_EJ = ["ab-wheel", "aperturas-polea", "battle-rope", "burpees", "cam
     });
   };
 
-  /* ───────── Sonido del temporizador ─────────
-     iPhone: el audio solo arranca tras un toque en pantalla, se "duerme" al salir de la app
-     y, por defecto, el interruptor de silencio lo apaga. Por eso:
-     · se reactiva en cada toque y al volver a la app,
-     · se reproduce un sonido mudo al desbloquearlo (requisito de iOS),
-     · se pide a Safari el modo "transient" (avisos cortos que suenan por encima de tu música
-       y, en iOS 17 o posterior, también con el interruptor de silencio activado). */
-  let ctxAudio = null;
+  /* ───────── Sonido del entreno ─────────
+     iPhone: el audio solo arranca tras un toque, y una llamada, una notificación o Siri pueden
+     "cortarlo". Por eso hay dos vías:
+     1) Web Audio (la principal): se reactiva en cada toque y al volver a la app.
+     2) Respaldo: los mismos pitidos grabados como sonido (WAV generado al vuelo) en elementos <audio>,
+        desbloqueados con el primer toque. Se usan si Web Audio no está activo en ese momento.
+     El modo "transient" pide a iOS que suene por encima de tu música (y, en iOS 17+, con el
+     interruptor de silencio). */
+  let ctxAudio = null, desbloqueado = false;
   try { if (navigator.audioSession) navigator.audioSession.type = 'transient'; } catch (e) { /* no disponible */ }
-  A.activarAudio = function () {
-    try {
-      if (!ctxAudio) {
-        ctxAudio = new (window.AudioContext || window.webkitAudioContext)();
-        const b = ctxAudio.createBuffer(1, 1, 22050), src = ctxAudio.createBufferSource();
-        src.buffer = b; src.connect(ctxAudio.destination); src.start(0);
-      }
-      if (ctxAudio.state !== 'running') ctxAudio.resume();
-    } catch (e) { /* sin audio */ }
-  };
-  ['touchend', 'click'].forEach(function (ev) { document.addEventListener(ev, A.activarAudio, { passive: true, capture: true }); });
-  document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible' && ctxAudio) A.activarAudio(); });
 
   // Tonos: [inicio (s), frecuencia (Hz), duración (s)]
   const TONOS = {
@@ -1663,25 +1864,80 @@ window.FOTOS_EJ = ["ab-wheel", "aperturas-polea", "battle-rope", "burpees", "cam
     aviso:  [[0, 990, .12], [.18, 990, .12]],                     // quedan 10 s
     cambio: [[0, 1100, .15], [.2, 1500, .25]]                     // cambio de lado o de intervalo
   };
-  A.pitido = function (tipo) {
-    if (!A.ajustes.sonido) return;
-    if (!ctxAudio) A.activarAudio();
-    if (!ctxAudio) return;
-    try {
-      if (ctxAudio.state !== 'running') ctxAudio.resume();
-      const t0 = ctxAudio.currentTime + 0.02;
-      (TONOS[tipo] || TONOS.fin).forEach(function (n) {
-        const o = ctxAudio.createOscillator(), g = ctxAudio.createGain();
-        o.type = 'square'; o.frequency.value = n[1];
-        g.gain.setValueAtTime(0.0001, t0 + n[0]);
-        g.gain.exponentialRampToValueAtTime(0.35, t0 + n[0] + 0.015);
-        g.gain.setValueAtTime(0.35, t0 + n[0] + n[2] - 0.04);
-        g.gain.exponentialRampToValueAtTime(0.0001, t0 + n[0] + n[2]);
-        o.connect(g); g.connect(ctxAudio.destination);
-        o.start(t0 + n[0]); o.stop(t0 + n[0] + n[2] + 0.02);
+
+  // Respaldo: WAV de 16 bits generado en el propio iPhone (sin archivos extra)
+  function wavDe(notas) {
+    const sr = 22050, durTot = Math.max.apply(null, notas.map(function (n) { return n[0] + n[2]; })) + 0.05;
+    const N = Math.ceil(sr * durTot), buf = new ArrayBuffer(44 + N * 2), v = new DataView(buf);
+    function txt(o, t) { for (let i = 0; i < t.length; i++) v.setUint8(o + i, t.charCodeAt(i)); }
+    txt(0, 'RIFF'); v.setUint32(4, 36 + N * 2, true); txt(8, 'WAVE'); txt(12, 'fmt ');
+    v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true); v.setUint32(24, sr, true);
+    v.setUint32(28, sr * 2, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true); txt(36, 'data'); v.setUint32(40, N * 2, true);
+    for (let i = 0; i < N; i++) {
+      const t = i / sr; let x = 0;
+      notas.forEach(function (n) {
+        const dt = t - n[0]; if (dt < 0 || dt > n[2]) return;
+        const env = Math.min(1, dt / 0.01, (n[2] - dt) / 0.03);
+        x += (Math.sin(2 * Math.PI * n[1] * dt) >= 0 ? 1 : -1) * 0.32 * env;
       });
-    } catch (e) { /* sin audio */ }
+      v.setInt16(44 + i * 2, Math.max(-1, Math.min(1, x)) * 32767, true);
+    }
+    return URL.createObjectURL(new Blob([buf], { type: 'audio/wav' }));
+  }
+  const elementos = {};
+  function elemento(tipo) {
+    if (!elementos[tipo]) { const el = new Audio(wavDe(TONOS[tipo])); el.preload = 'auto'; elementos[tipo] = el; }
+    return elementos[tipo];
+  }
+
+  A.activarAudio = function () {
+    try {
+      if (!ctxAudio || ctxAudio.state === 'closed') {
+        ctxAudio = new (window.AudioContext || window.webkitAudioContext)();
+        const b = ctxAudio.createBuffer(1, 1, 22050), src = ctxAudio.createBufferSource();
+        src.buffer = b; src.connect(ctxAudio.destination); src.start(0);
+      }
+      if (ctxAudio.state !== 'running') ctxAudio.resume();
+    } catch (e) { /* sin Web Audio */ }
+    // Desbloquea los sonidos de respaldo con el primer toque (en silencio)
+    if (!desbloqueado) {
+      desbloqueado = true;
+      Object.keys(TONOS).forEach(function (k) {
+        try { const el = elemento(k); el.muted = true; const pr = el.play(); if (pr && pr.then) pr.then(function () { el.pause(); el.currentTime = 0; el.muted = false; }).catch(function () { el.muted = false; desbloqueado = false; }); else { el.pause(); el.muted = false; } } catch (e) { desbloqueado = false; }
+      });
+    }
+  };
+  ['touchend', 'click'].forEach(function (ev) { document.addEventListener(ev, A.activarAudio, { passive: true, capture: true }); });
+  document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible' && ctxAudio) A.activarAudio(); });
+
+  // Devuelve por qué vía sonó: 'webaudio', 'elemento' o '' (bloqueado / sin sonido)
+  A.pitido = function (tipo) {
+    tipo = TONOS[tipo] ? tipo : 'fin';
     if (navigator.vibrate) navigator.vibrate(tipo === 'tic' ? 60 : [200, 100, 200]);
+    if (!A.ajustes.sonido) return '';
+    if (!ctxAudio) A.activarAudio();
+    try {
+      if (ctxAudio && ctxAudio.state !== 'running') ctxAudio.resume();
+      if (ctxAudio && ctxAudio.state === 'running') {
+        const t0 = ctxAudio.currentTime + 0.02;
+        TONOS[tipo].forEach(function (n) {
+          const o = ctxAudio.createOscillator(), g = ctxAudio.createGain();
+          o.type = 'square'; o.frequency.value = n[1];
+          g.gain.setValueAtTime(0.0001, t0 + n[0]);
+          g.gain.exponentialRampToValueAtTime(0.35, t0 + n[0] + 0.015);
+          g.gain.setValueAtTime(0.35, t0 + n[0] + n[2] - 0.04);
+          g.gain.exponentialRampToValueAtTime(0.0001, t0 + n[0] + n[2]);
+          o.connect(g); g.connect(ctxAudio.destination);
+          o.start(t0 + n[0]); o.stop(t0 + n[0] + n[2] + 0.02);
+        });
+        return 'webaudio';
+      }
+    } catch (e) { /* pasa al respaldo */ }
+    try {
+      const el = elemento(tipo); el.muted = false; el.currentTime = 0;
+      const pr = el.play(); if (pr && pr.catch) pr.catch(function () { /* bloqueado */ });
+      return 'elemento';
+    } catch (e) { return ''; }
   };
 
   /* ───────── Pantalla encendida durante el entreno ───────── */
@@ -1690,8 +1946,10 @@ window.FOTOS_EJ = ["ab-wheel", "aperturas-polea", "battle-rope", "burpees", "cam
     try {
       if (activar && A.ajustes.pantalla && 'wakeLock' in navigator) {
         if (!bloqueo) { bloqueo = await navigator.wakeLock.request('screen'); bloqueo.addEventListener('release', function () { bloqueo = null; }); }
+        return true;
       } else if (!activar && bloqueo) { await bloqueo.release(); bloqueo = null; }
     } catch (e) { bloqueo = null; }
+    return false;
   };
   A.pantallaDisponible = function () { return 'wakeLock' in navigator; };
 
@@ -1796,24 +2054,103 @@ window.FOTOS_EJ = ["ab-wheel", "aperturas-polea", "battle-rope", "burpees", "cam
     return av;
   };
 
+  /* Semana A (impar) o B (par): los accesorios alternan */
+  A.semanaAB = function (semana) { return semana % 2 === 1 ? 0 : 1; };
+  function elegir(v, ab) { return Array.isArray(v) ? v[ab] : v; }
+
+  /* Calistenia por niveles: el nivel de cada patrón se guarda en Ajustes */
+  A.nivelCal = function (tipo) {
+    const max = P.CALISTENIA[tipo].niveles.length;
+    const n = (A.ajustes.calistenia || {})[tipo] || 1;
+    return Math.max(1, Math.min(max, n));
+  };
+  // Tras guardar una sesión: sube de nivel si completaste todas las series en el tope del rango
+  A.revisarCalistenia = async function (sesion) {
+    const msgs = [];
+    const niveles = Object.assign({ empuje: 1, traccion: 1, core: 1 }, A.ajustes.calistenia || {});
+    (sesion.ejercicios || []).forEach(function (e) {
+      if (!e.cal || !P.CALISTENIA[e.cal]) return;
+      const rg = A.rango(e.r);
+      const hechas = (e.series || []).filter(function (x) { return x.hecho; });
+      if (hechas.length < e.s || !hechas.every(function (x) { return (x.reps || 0) >= rg.max; })) return;
+      const lista = P.CALISTENIA[e.cal].niveles;
+      if (niveles[e.cal] >= lista.length) return;
+      niveles[e.cal] += 1;
+      msgs.push(P.CALISTENIA[e.cal].nombre + ': subes a nivel ' + niveles[e.cal] + ' · ' + A.ej(lista[niveles[e.cal] - 1].ej).nombre);
+    });
+    if (msgs.length) await A.guardarAjustes({ calistenia: niveles });
+    return msgs;
+  };
+
+  // Convierte una línea del plan en un ejercicio con series, reps, RIR y descanso
+  function itemDe(raw, fase, ab) {
+    if (raw.cal) {
+      const lv = A.nivelCal(raw.cal);
+      return Object.assign({}, P.CALISTENIA[raw.cal].niveles[lv - 1], { cal: raw.cal, nivel: lv, rol: 'cal', rir: 2 });
+    }
+    if (Array.isArray(raw)) {
+      const rol = raw[0], ej = elegir(raw[1], ab);
+      if (rol === 'C') return Object.assign({ ej: ej, rol: 'C' }, P.FIJOS[ej] || { s: 3, r: '10–15', rir: 2, d: 45 });
+      const dz = P.DOSIS[rol][fase] || P.DOSIS[rol].base;
+      const it = { ej: ej, rol: rol, s: dz[0], r: dz[1], rir: dz[2], d: dz[3] };
+      if (rol === 'P' && P.RIR2.indexOf(ej) !== -1) it.rir = Math.max(2, it.rir);
+      if (P.LADO.indexOf(ej) !== -1) it.lado = true;
+      return it;
+    }
+    const it = Object.assign({}, raw, { ej: elegir(raw.ej, ab), rol: raw.circ ? 'X' : 'E' });
+    if (Array.isArray(raw.r)) it.r = raw.r[ab];
+    if (Array.isArray(raw.u)) it.u = raw.u[ab];
+    if (!it.u) delete it.u;
+    return it;
+  }
+
   A.construirDia = function (semana, dia, variante, cambios) {
-    const bloque = A.bloqueDe(Math.min(semana, P.SEMANAS));
+    const sem = Math.min(semana, P.SEMANAS);
+    const bloque = A.bloqueDe(sem);
     const descarga = A.esDescarga(semana);
-    const base = variante === 'exterior' ? P.EXT[dia] : P.GIM[bloque.fase][dia];
+    const ab = A.semanaAB(semana);
+    const volumen = A.ajustes.objetivo === 'volumen';
+    const base = variante === 'exterior' ? P.EXT[dia] : P.PLAN[bloque.n][dia];
     cambios = cambios || {};
-    const items = base.items.map(function (it, i) {
-      const clave = variante + '-' + bloque.fase + '-' + dia + '-' + i;
-      const x = Object.assign({}, it, { clave: clave, ejOriginal: it.ej });
-      if (cambios[clave]) x.ej = cambios[clave];
+    const items = base.items.map(function (raw) {
+      const x = itemDe(raw, bloque.fase, ab);
+      x.ejOriginal = x.ej;
+      x.clave = variante + '-' + (x.cal ? 'cal-' + x.cal : x.ej);
+      if (!x.cal && cambios[x.clave]) x.ej = cambios[x.clave];
+      // Modo volumen: +1 serie en básicos, secundarios y accesorios; descansos algo más largos
+      if (volumen && (x.rol === 'P' || x.rol === 'S' || x.rol === 'A')) {
+        x.s = Math.min(5, x.s + 1);
+        if (x.rol !== 'A') x.d = Math.max(x.d, 120); else x.d = Math.max(x.d, 75);
+      }
+      if (volumen && x.u === 'min') x.opcional = true;
       if (descarga && x.s > 1) { x.s = Math.max(2, Math.round(x.s * 0.6)); if (x.rir != null) x.rir = Math.min(3, x.rir + 1); }
       return x;
     });
+    let min = base.min;
+    if (volumen && !base.circuito) min += 10;
+    if (descarga) min = Math.round(min * 0.7);
     return {
-      semana: semana, dia: dia, variante: variante, bloque: bloque, fase: bloque.fase, descarga: descarga,
-      nombre: base.nombre, titulo: base.titulo, min: descarga ? Math.round(base.min * 0.7) : base.min,
+      semana: semana, dia: dia, variante: variante, bloque: bloque, fase: bloque.fase, descarga: descarga, ab: ab ? 'B' : 'A',
+      nombre: base.nombre, titulo: base.titulo, min: min,
       circuito: !!base.circuito, items: items,
-      calentamiento: P.CAL[dia], calma: P.CALMA, reglas: P.REGLAS[bloque.fase]
+      calentamiento: P.CAL[dia], calma: P.CALMA,
+      reglas: P.REGLAS[bloque.fase] + (volumen ? ' Modo volumen: +1 serie en básicos y accesorios y algo más de descanso.' : '')
     };
+  };
+
+  /* Migración v2.4: los cambios a mano pasan a guardarse por ejercicio («siempre que toque X, haz Y») */
+  const MIG_V23 = {"gimnasio-base-1-0":"press-banca-plano","gimnasio-base-1-1":"press-inclinado-mancuernas","gimnasio-base-1-2":"aperturas-polea","gimnasio-base-1-3":"press-militar","gimnasio-base-1-4":"elevaciones-laterales","gimnasio-base-1-5":"press-banca-cerrado","gimnasio-base-1-6":"extension-triceps-polea","gimnasio-base-1-7":"caminata-inclinada","gimnasio-base-2-0":"dominadas","gimnasio-base-2-1":"remo-barra","gimnasio-base-2-2":"remo-mancuerna","gimnasio-base-2-3":"pullover-polea","gimnasio-base-2-4":"face-pull","gimnasio-base-2-5":"curl-barra-ez","gimnasio-base-2-6":"curl-martillo","gimnasio-base-2-7":"plancha","gimnasio-base-2-8":"crunch-polea","gimnasio-base-3-0":"sentadilla-trasera","gimnasio-base-3-1":"prensa","gimnasio-base-3-2":"peso-muerto-rumano","gimnasio-base-3-3":"zancadas","gimnasio-base-3-4":"curl-femoral","gimnasio-base-3-5":"extension-cuadriceps","gimnasio-base-3-6":"gemelos-pie","gimnasio-base-3-7":"elevacion-piernas-colgado","gimnasio-base-3-8":"ab-wheel","gimnasio-base-4-0":"sentadilla-goblet","gimnasio-base-4-1":"remo-polea","gimnasio-base-4-2":"flexiones","gimnasio-base-4-3":"peso-muerto-rumano-mancuernas","gimnasio-base-4-4":"kettlebell-swing","gimnasio-base-4-5":"battle-rope","gimnasio-base-4-6":"farmer-walk","gimnasio-base-4-7":"plancha","gimnasio-base-4-8":"hiit-bici","gimnasio-fuerza-1-0":"press-banca-plano","gimnasio-fuerza-1-1":"press-militar","gimnasio-fuerza-1-2":"press-inclinado-mancuernas","gimnasio-fuerza-1-3":"elevaciones-laterales","gimnasio-fuerza-1-4":"press-banca-cerrado","gimnasio-fuerza-1-5":"extension-triceps-polea","gimnasio-fuerza-1-6":"caminata-inclinada","gimnasio-fuerza-2-0":"dominadas","gimnasio-fuerza-2-1":"remo-barra","gimnasio-fuerza-2-2":"remo-mancuerna","gimnasio-fuerza-2-3":"face-pull","gimnasio-fuerza-2-4":"curl-barra-ez","gimnasio-fuerza-2-5":"curl-martillo","gimnasio-fuerza-2-6":"plancha","gimnasio-fuerza-2-7":"pallof-press","gimnasio-fuerza-3-0":"sentadilla-trasera","gimnasio-fuerza-3-1":"peso-muerto-rumano","gimnasio-fuerza-3-2":"prensa","gimnasio-fuerza-3-3":"hip-thrust","gimnasio-fuerza-3-4":"curl-femoral","gimnasio-fuerza-3-5":"gemelos-pie","gimnasio-fuerza-3-6":"ab-wheel","gimnasio-fuerza-4-0":"sentadilla-goblet","gimnasio-fuerza-4-1":"remo-polea","gimnasio-fuerza-4-2":"flexiones","gimnasio-fuerza-4-3":"hip-thrust","gimnasio-fuerza-4-4":"kettlebell-swing","gimnasio-fuerza-4-5":"battle-rope","gimnasio-fuerza-4-6":"farmer-walk","gimnasio-fuerza-4-7":"plancha-lateral","gimnasio-fuerza-4-8":"hiit-bici","gimnasio-hipertrofia-1-0":"press-inclinado-mancuernas","gimnasio-hipertrofia-1-1":"press-banca-plano","gimnasio-hipertrofia-1-2":"aperturas-polea","gimnasio-hipertrofia-1-3":"press-mancuernas-hombro","gimnasio-hipertrofia-1-4":"elevaciones-laterales-polea","gimnasio-hipertrofia-1-5":"extension-triceps-cabeza","gimnasio-hipertrofia-1-6":"extension-triceps-polea","gimnasio-hipertrofia-1-7":"caminata-inclinada","gimnasio-hipertrofia-2-0":"jalon-pecho","gimnasio-hipertrofia-2-1":"remo-polea","gimnasio-hipertrofia-2-2":"remo-mancuerna","gimnasio-hipertrofia-2-3":"pullover-polea","gimnasio-hipertrofia-2-4":"face-pull","gimnasio-hipertrofia-2-5":"curl-mancuernas","gimnasio-hipertrofia-2-6":"curl-martillo","gimnasio-hipertrofia-2-7":"crunch-polea","gimnasio-hipertrofia-2-8":"plancha-lateral","gimnasio-hipertrofia-3-0":"sentadilla-trasera","gimnasio-hipertrofia-3-1":"peso-muerto-rumano","gimnasio-hipertrofia-3-2":"prensa","gimnasio-hipertrofia-3-3":"zancadas","gimnasio-hipertrofia-3-4":"curl-femoral","gimnasio-hipertrofia-3-5":"extension-cuadriceps","gimnasio-hipertrofia-3-6":"gemelos-pie","gimnasio-hipertrofia-3-7":"elevacion-piernas-colgado","gimnasio-hipertrofia-4-0":"sentadilla-goblet","gimnasio-hipertrofia-4-1":"remo-polea","gimnasio-hipertrofia-4-2":"flexiones","gimnasio-hipertrofia-4-3":"peso-muerto-rumano-mancuernas","gimnasio-hipertrofia-4-4":"kettlebell-swing","gimnasio-hipertrofia-4-5":"battle-rope","gimnasio-hipertrofia-4-6":"farmer-walk","gimnasio-hipertrofia-4-7":"mountain-climbers","gimnasio-hipertrofia-4-8":"hiit-bici","exterior-base-1-0":"flexiones","exterior-base-1-1":"flexiones-declinadas","exterior-base-1-2":"fondos-paralelas","exterior-base-1-3":"pike-push-up","exterior-base-1-4":"flexiones-diamante","exterior-base-1-5":"fondos-banco","exterior-base-1-6":"extension-triceps-cabeza","exterior-base-1-7":"plancha","exterior-base-2-0":"dominadas","exterior-base-2-1":"dominadas-supinas","exterior-base-2-2":"remo-australiano","exterior-base-2-3":"dominadas-neutras","exterior-base-2-4":"curl-banda","exterior-base-2-5":"face-pull-banda","exterior-base-2-6":"hollow-hold","exterior-base-3-0":"sentadilla-pistol-asistida","exterior-base-3-1":"sentadilla-salto","exterior-base-3-2":"zancadas","exterior-base-3-3":"step-up","exterior-base-3-4":"puente-gluteo-unilateral","exterior-base-3-5":"gemelos-pie","exterior-base-3-6":"v-sit","exterior-base-3-7":"elevacion-piernas-colgado","exterior-base-4-0":"burpees","exterior-base-4-1":"dominadas","exterior-base-4-2":"flexiones","exterior-base-4-3":"zancadas","exterior-base-4-4":"mountain-climbers","exterior-base-4-5":"fondos-paralelas","exterior-base-4-6":"saltos-cajon","exterior-base-4-7":"remo-australiano","exterior-base-4-8":"plancha-lateral","exterior-fuerza-1-0":"flexiones","exterior-fuerza-1-1":"flexiones-declinadas","exterior-fuerza-1-2":"fondos-paralelas","exterior-fuerza-1-3":"pike-push-up","exterior-fuerza-1-4":"flexiones-diamante","exterior-fuerza-1-5":"fondos-banco","exterior-fuerza-1-6":"extension-triceps-cabeza","exterior-fuerza-1-7":"plancha","exterior-fuerza-2-0":"dominadas","exterior-fuerza-2-1":"dominadas-supinas","exterior-fuerza-2-2":"remo-australiano","exterior-fuerza-2-3":"dominadas-neutras","exterior-fuerza-2-4":"curl-banda","exterior-fuerza-2-5":"face-pull-banda","exterior-fuerza-2-6":"hollow-hold","exterior-fuerza-3-0":"sentadilla-pistol-asistida","exterior-fuerza-3-1":"sentadilla-salto","exterior-fuerza-3-2":"zancadas","exterior-fuerza-3-3":"step-up","exterior-fuerza-3-4":"puente-gluteo-unilateral","exterior-fuerza-3-5":"gemelos-pie","exterior-fuerza-3-6":"v-sit","exterior-fuerza-3-7":"elevacion-piernas-colgado","exterior-fuerza-4-0":"burpees","exterior-fuerza-4-1":"dominadas","exterior-fuerza-4-2":"flexiones","exterior-fuerza-4-3":"zancadas","exterior-fuerza-4-4":"mountain-climbers","exterior-fuerza-4-5":"fondos-paralelas","exterior-fuerza-4-6":"saltos-cajon","exterior-fuerza-4-7":"remo-australiano","exterior-fuerza-4-8":"plancha-lateral","exterior-hipertrofia-1-0":"flexiones","exterior-hipertrofia-1-1":"flexiones-declinadas","exterior-hipertrofia-1-2":"fondos-paralelas","exterior-hipertrofia-1-3":"pike-push-up","exterior-hipertrofia-1-4":"flexiones-diamante","exterior-hipertrofia-1-5":"fondos-banco","exterior-hipertrofia-1-6":"extension-triceps-cabeza","exterior-hipertrofia-1-7":"plancha","exterior-hipertrofia-2-0":"dominadas","exterior-hipertrofia-2-1":"dominadas-supinas","exterior-hipertrofia-2-2":"remo-australiano","exterior-hipertrofia-2-3":"dominadas-neutras","exterior-hipertrofia-2-4":"curl-banda","exterior-hipertrofia-2-5":"face-pull-banda","exterior-hipertrofia-2-6":"hollow-hold","exterior-hipertrofia-3-0":"sentadilla-pistol-asistida","exterior-hipertrofia-3-1":"sentadilla-salto","exterior-hipertrofia-3-2":"zancadas","exterior-hipertrofia-3-3":"step-up","exterior-hipertrofia-3-4":"puente-gluteo-unilateral","exterior-hipertrofia-3-5":"gemelos-pie","exterior-hipertrofia-3-6":"v-sit","exterior-hipertrofia-3-7":"elevacion-piernas-colgado","exterior-hipertrofia-4-0":"burpees","exterior-hipertrofia-4-1":"dominadas","exterior-hipertrofia-4-2":"flexiones","exterior-hipertrofia-4-3":"zancadas","exterior-hipertrofia-4-4":"mountain-climbers","exterior-hipertrofia-4-5":"fondos-paralelas","exterior-hipertrofia-4-6":"saltos-cajon","exterior-hipertrofia-4-7":"remo-australiano","exterior-hipertrofia-4-8":"plancha-lateral"};
+  A.migrarCambios = async function () {
+    const meta = await DB.leer('cambiosV', 1);
+    if (meta >= 2) return;
+    const viejos = await DB.leer('cambios', {});
+    const nuevos = {};
+    Object.keys(viejos).forEach(function (k) {
+      if (MIG_V23[k]) nuevos[k.split('-')[0] + '-' + MIG_V23[k]] = viejos[k];
+      else if (!/^(gimnasio|exterior)-(base|fuerza|hipertrofia)-\d-\d+$/.test(k)) nuevos[k] = viejos[k];
+    });
+    await DB.escribir('cambios', nuevos);
+    await DB.escribir('cambiosV', 2);
   };
 
   /* ───────── Historial y progresión ───────── */
@@ -1877,7 +2214,7 @@ window.FOTOS_EJ = ["ab-wheel", "aperturas-polea", "battle-rope", "burpees", "cam
       const e = A.ej(it.ej);
       return {
         ej: it.ej, clave: it.clave, ejOriginal: it.ejOriginal, nombre: e.nombre, s: it.s, r: it.r, u: it.u || '', rir: it.rir, d: it.d || 0,
-        lado: !!it.lado, circ: it.circ || '', opcional: !!it.opcional, nota: sug.nota,
+        lado: !!it.lado, circ: it.circ || '', opcional: !!it.opcional, nota: sug.nota, cal: it.cal || '', nivel: it.nivel || 0, rol: it.rol || '',
         anterior: sug.prev ? sug.prev.series.map(function (x) { return { kg: x.kg, reps: x.reps }; }) : [],
         series: sug.series
       };
@@ -1885,7 +2222,7 @@ window.FOTOS_EJ = ["ab-wheel", "aperturas-polea", "battle-rope", "burpees", "cam
     const sesion = {
       id: 's' + Date.now().toString(36), inicio: Date.now(), origen: opc.origen,
       semana: opc.semana || null, dia: opc.dia || null, variante: opc.variante || 'gimnasio', rutinaId: opc.rutina ? opc.rutina.id : null,
-      bloque: dia.bloque ? dia.bloque.n : null, descarga: !!dia.descarga, circuito: !!dia.circuito,
+      bloque: dia.bloque ? dia.bloque.n : null, descarga: !!dia.descarga, circuito: !!dia.circuito, ab: dia.ab || '',
       nombre: dia.nombre, titulo: dia.titulo,
       fase: 'calentamiento',
       calentamiento: dia.calentamiento.map(function (t) { return { t: t, hecho: false }; }),
@@ -1910,7 +2247,7 @@ window.FOTOS_EJ = ["ab-wheel", "aperturas-polea", "battle-rope", "burpees", "cam
     const historial = await A.sesiones();
     const fin = Date.now();
     const ejercicios = s.ejercicios.map(function (e) {
-      return { ej: e.ej, nombre: e.nombre, u: e.u, r: e.r, series: e.series.filter(function (x) { return x.hecho; }).map(function (x) { return { kg: x.kg || 0, reps: x.reps || 0 }; }) };
+      return { ej: e.ej, nombre: e.nombre, u: e.u, r: e.r, cal: e.cal || '', series: e.series.filter(function (x) { return x.hecho; }).map(function (x) { return { kg: x.kg || 0, reps: x.reps || 0 }; }) };
     }).filter(function (e) { return e.series.length; });
     let volumen = 0;
     ejercicios.forEach(function (e) { if (!e.u) e.series.forEach(function (x) { volumen += (x.kg || 0) * (x.reps || 0); }); });
@@ -1971,7 +2308,10 @@ window.FOTOS_EJ = ["ab-wheel", "aperturas-polea", "battle-rope", "burpees", "cam
     if (i == null || !slot.opciones[i]) i = A.diaDelAno(fecha) % slot.opciones.length;
     return { indice: i, opcion: slot.opciones[i] };
   };
-  A.objetivo = function (tipo) { return tipo === 'entreno' ? A.ajustes.objEntreno : A.ajustes.objDescanso; };
+  A.objetivo = function (tipo) {
+    const vol = A.ajustes.objetivo === 'volumen';
+    return tipo === 'entreno' ? (vol ? A.ajustes.volEntreno : A.ajustes.objEntreno) : (vol ? A.ajustes.volDescanso : A.ajustes.objDescanso);
+  };
   A.resumenNutricion = async function (fecha) {
     const reg = await A.registroComidas(fecha);
     const tipo = await A.tipoDia(fecha, reg);
@@ -2298,7 +2638,7 @@ window.FOTOS_EJ = ["ab-wheel", "aperturas-polea", "battle-rope", "burpees", "cam
     const proxDescarga = Math.ceil(semana / 4) * 4;
     const dia = A.construirDia(semana, sig, variante, await DB.leer('cambios', {}));
 
-    const nombresDias = [1, 2, 3, 4].map(function (d) { return PROGRAMA.GIM.base[d].nombre; });
+    const nombresDias = [1, 2, 3, 4].map(function (d) { return PROGRAMA.PLAN[1][d].nombre; });
     const tira = [1, 2, 3, 4].map(function (d) {
       const hecho = av.hechos.indexOf(d) !== -1, hoy = d === sig && !fin;
       return '<a href="#/programa/dia/' + semana + '/' + d + '" class="' + (hecho ? 'hecho' : hoy ? 'hoy' : '') + '"><small>' + (hoy ? 'Hoy' : 'Día ' + d) + '</small><b>' + esc(nombresDias[d - 1]) + (hecho ? ' ' + ICO.check : '') + '</b></a>';
@@ -2379,13 +2719,66 @@ window.FOTOS_EJ = ["ab-wheel", "aperturas-polea", "battle-rope", "burpees", "cam
 
   function guardar() { return A.guardarSesionActiva(S); }
   function limpiar() {
+    // Si sales del entreno con un descanso o una serie por tiempo en marcha, sigue contando en toda la app
+    if (S && (S.temp || (S.descansoFin && S.descansoFin > Date.now()))) fondoIniciar(S);
     clearInterval(reloj); reloj = null;
     clearInterval(relojT); relojT = null;
     const tp = document.getElementById('temp'); if (tp) { tp.remove(); document.body.classList.remove('con-hoja'); }
     const d = document.getElementById('descanso'); if (d) d.remove();
     const f = document.querySelector('.fin-descanso'); if (f) f.remove();
     document.removeEventListener('visibilitychange', alVolver);
-    A.mantenerPantalla(false);
+    if (!fondo.t) A.mantenerPantalla(false);
+  }
+
+  /* ───────── Descanso en segundo plano (fuera de la pantalla del entreno) ─────────
+     Barra fija arriba en cualquier pantalla de la app. Al terminar suena y parpadea. */
+  const fondo = { t: null, fin: null, total: 0, tempFin: null };
+  function finTemp(T) { return T.inicio + T.fases.reduce(function (t, f) { return t + f.seg; }, 0) * 1000; }
+  function fondoIniciar(s) {
+    fondoParar();
+    fondo.fin = s.descansoFin && s.descansoFin > Date.now() ? s.descansoFin : null;
+    fondo.total = s.descansoTotal || 0;
+    fondo.tempFin = s.temp ? finTemp(s.temp) : null;
+    const el = document.createElement('a');
+    el.id = 'fondo-entreno'; el.className = 'fondo-entreno'; el.href = '#/entreno'; el.setAttribute('role', 'timer');
+    document.body.appendChild(el);
+    document.body.classList.add('con-fondo');
+    fondo.t = setInterval(fondoTic, 250);
+    document.addEventListener('visibilitychange', fondoTic);
+    A.mantenerPantalla(true);
+    fondoTic();
+  }
+  function fondoParar() {
+    clearInterval(fondo.t); fondo.t = null;
+    document.removeEventListener('visibilitychange', fondoTic);
+    const el = document.getElementById('fondo-entreno'); if (el) el.remove();
+    document.body.classList.remove('con-fondo');
+  }
+  function fondoTic() {
+    const el = document.getElementById('fondo-entreno'); if (!el || !fondo.t) return;
+    const ahora = Date.now();
+    if (fondo.tempFin) {
+      const q = (fondo.tempFin - ahora) / 1000;
+      if (q > 0) { el.innerHTML = '<span>Serie en marcha · <b>' + A.duracion(q) + '</b></span><span class="ir">Volver ›</span>'; return; }
+      fondo.tempFin = null;
+      A.pitido('fin');
+      el.classList.add('aviso');
+      el.innerHTML = '<span><b>Serie terminada</b> · toca para guardarla</span><span class="ir">Volver ›</span>';
+      return;
+    }
+    if (fondo.fin) {
+      const q = Math.ceil((fondo.fin - ahora) / 1000);
+      if (q > 0) {
+        el.innerHTML = '<span>Descanso · <b>' + A.duracion(q) + '</b></span><span class="ir">Volver al entreno ›</span><i style="width:' + Math.max(0, Math.min(100, 100 - q / (fondo.total || 1) * 100)) + '%"></i>';
+        return;
+      }
+      fondo.fin = null;
+      A.pitido('fin');
+      el.classList.add('aviso');
+      el.innerHTML = '<span><b>¡A por la siguiente serie!</b></span><span class="ir">Volver ›</span>';
+      // Que el entreno no vuelva a avisar al regresar
+      A.sesionActiva().then(function (ses) { if (ses && ses.descansoFin) { ses.descansoFin = null; A.guardarSesionActiva(ses); } });
+    }
   }
   function alVolver() {
     if (document.visibilityState === 'visible' && S) { A.mantenerPantalla(true); tic(); if (S.temp) ticTemp(); }
@@ -2429,7 +2822,7 @@ window.FOTOS_EJ = ["ab-wheel", "aperturas-polea", "battle-rope", "burpees", "cam
     guardar(); tic();
   }
   function finDescanso() {
-    A.pitido();
+    A.pitido('fin');
     const ex = S.ejercicios[S.actual];
     const f = document.createElement('div');
     f.className = 'fin-descanso'; f.setAttribute('role', 'alert');
@@ -2439,11 +2832,17 @@ window.FOTOS_EJ = ["ab-wheel", "aperturas-polea", "battle-rope", "burpees", "cam
     f.addEventListener('click', cerrar);
     setTimeout(cerrar, 5000);
   }
+  let avisoPantalla = false;
   function arrancarReloj() {
     clearInterval(reloj);
     reloj = setInterval(tic, 250);
     document.addEventListener('visibilitychange', alVolver);
-    A.mantenerPantalla(true);
+    A.mantenerPantalla(true).then(function (ok) {
+      if (!ok && A.ajustes.pantalla && !avisoPantalla) {
+        avisoPantalla = true;
+        A.toast('Tu iPhone no deja mantener la pantalla encendida desde la app. Para que suenen los avisos, pon Ajustes › Pantalla › Bloqueo automático en «Nunca» mientras entrenas.', { texto: 'OK', fn: function () {} });
+      }
+    });
     tic();
   }
 
@@ -2679,7 +3078,8 @@ window.FOTOS_EJ = ["ab-wheel", "aperturas-polea", "battle-rope", "burpees", "cam
     const ex = S.ejercicios[S.actual];
     if (ex.series.some(function (s) { return s.hecho; })) { A.toast('Ya has hecho series de este ejercicio: añade el nuevo desde la lista o termina este.'); return; }
     const orig = A.ej(ex.ejOriginal || ex.ej);
-    const pref = [ex.ejOriginal].concat(orig.alternativas || [], A.ej(ex.ej).alternativas || []).filter(function (id, i, arr) { return id && id !== ex.ej && arr.indexOf(id) === i; });
+    const hoy = S.ejercicios.map(function (x) { return x.ej; });
+    const pref = [ex.ejOriginal].concat(orig.alternativas || [], A.ej(ex.ej).alternativas || []).filter(function (id, i, arr) { return id && id !== ex.ej && arr.indexOf(id) === i && (id === ex.ejOriginal || hoy.indexOf(id) === -1); });
     const nuevo = await A.elegirEjercicio('Cambiar ' + ex.nombre, pref);
     if (!nuevo || nuevo === ex.ej) return;
     const historial = await A.sesiones();
@@ -2688,9 +3088,9 @@ window.FOTOS_EJ = ["ab-wheel", "aperturas-polea", "battle-rope", "burpees", "cam
     ex.anterior = sug.prev ? sug.prev.series.map(function (x) { return { kg: x.kg, reps: x.reps }; }) : [];
     await guardar();
     pintar();
-    if (S.origen === 'programa' && ex.clave) {
+    if (S.origen === 'programa' && ex.clave && !ex.cal) {
       A.hoja('¿Para siempre?', '<p class="texto">Has cambiado a <b>' + esc(ex.nombre) + '</b>.</p>' +
-        '<button class="btn prim" data-r="siempre" style="width:100%">A partir de ahora, en este día</button>' +
+        '<button class="btn prim" data-r="siempre" style="width:100%">Siempre que toque ' + esc(A.ej(ex.ejOriginal).nombre) + '</button>' +
         '<button class="btn" data-r="hoy" style="width:100%">Solo hoy</button>', function (hoja, cerrar) {
         hoja.addEventListener('click', async function (ev) {
           const b = ev.target.closest('[data-r]'); if (!b) return;
@@ -2731,8 +3131,10 @@ window.FOTOS_EJ = ["ab-wheel", "aperturas-polea", "battle-rope", "burpees", "cam
     document.getElementById('volver').onclick = function () { S.fase = 'principal'; guardar(); pintar(); };
     document.getElementById('guardar').onclick = async function () {
       this.disabled = true;
+      const subidas = S.origen === 'programa' ? await A.revisarCalistenia(S) : [];
       const reg = await A.terminarSesion(S, valoracion);
       S = null; limpiar();
+      if (subidas.length) setTimeout(function () { A.toast('¡Nivel nuevo! ' + subidas.join(' · '), { texto: 'OK', fn: function () {} }); }, 600);
       location.hash = '#/sesion/' + reg.id + '?nueva=1';
     };
   }
@@ -2916,6 +3318,7 @@ window.FOTOS_EJ = ["ab-wheel", "aperturas-polea", "battle-rope", "burpees", "cam
 
   A.vistas.entreno = async function () {
     const tk = A.tick();
+    fondoParar();
     await A.ejercicios();
     S = await A.sesionActiva();
     if (!A.vigente(tk)) return;
@@ -2938,7 +3341,7 @@ window.FOTOS_EJ = ["ab-wheel", "aperturas-polea", "battle-rope", "burpees", "cam
   function filaEjPrograma(it) {
     const e = A.ej(it.ej);
     return '<a class="det-ej" href="#/ejercicio/' + encodeURIComponent(it.ej) + '" style="text-decoration:none;color:var(--txt)"><img src="' + A.iconoEj(e) + '" alt="">' +
-      '<span class="txt"><b>' + esc(e.nombre) + (it.circ ? ' <span class="badge gris">Circuito ' + esc(it.circ) + '</span>' : '') + (it.opcional ? ' <span class="badge gris">Opcional</span>' : '') + '</b>' +
+      '<span class="txt"><b>' + esc(e.nombre) + (it.cal ? ' <span class="badge">Calistenia · nivel ' + it.nivel + '</span>' : '') + (it.circ ? ' <span class="badge gris">Circuito ' + esc(it.circ) + '</span>' : '') + (it.opcional ? ' <span class="badge gris">Opcional</span>' : '') + '</b>' +
       '<small>' + esc(A.textoObjetivo(it)) + '</small></span>' + ICO.chev + '</a>';
   }
 
@@ -2954,6 +3357,9 @@ window.FOTOS_EJ = ["ab-wheel", "aperturas-polea", "battle-rope", "burpees", "cam
     const cambios = await DB.leer('cambios', {});
     const rutinas = await DB.todos('rutinas');
     const nCambios = Object.keys(cambios).length;
+    const reglasSem = A.construirDia(semana, 1, variante, cambios).reglas;
+    const vol = A.ajustes.objetivo === 'volumen';
+    const niv = PROGRAMA.CALISTENIA;
 
     const bloques = PROGRAMA.BLOQUES.map(function (b) {
       return '<div class="bloque-c' + (b.n === bloque.n && !fin ? ' on' : '') + '"><b>B' + b.n + '</b><span>' + esc(b.nombre) + '</span><small>sem ' + b.desde + '–' + b.hasta + '</small></div>';
@@ -2967,7 +3373,7 @@ window.FOTOS_EJ = ["ab-wheel", "aperturas-polea", "battle-rope", "burpees", "cam
       const dd = A.construirDia(semana, d, variante, cambios);
       const hecho = av.hechos.indexOf(d) !== -1;
       return '<a class="dia-fila' + (d === sig && !fin ? ' sig' : '') + '" href="#/programa/dia/' + semana + '/' + d + '"><span class="num">' + d + '</span>' +
-        '<span class="txt"><b>' + esc(dd.nombre + ' · ' + dd.titulo) + '</b><small>' + dd.items.length + ' ejercicios · ~' + dd.min + ' min</small></span>' +
+        '<span class="txt"><b>' + esc(dd.nombre + ' · ' + dd.titulo) + '</b><small>' + dd.items.length + ' ejercicios · ~' + dd.min + ' min' + (d === 4 ? ' · mejor con un día de descanso tras pierna' : '') + '</small></span>' +
         (hecho ? '<span class="ok">' + ICO.check + '</span>' : (d === sig && !fin ? '<span class="prog">HOY</span>' : ICO.chev)) + '</a>';
     }).join('');
 
@@ -2979,8 +3385,11 @@ window.FOTOS_EJ = ["ab-wheel", "aperturas-polea", "battle-rope", "burpees", "cam
       '<div class="leyenda"><span><span style="color:var(--org)">■</span> actual</span><span>▧ hecha</span><span>⬚ descarga (4, 8, 12…)</span></div>' +
       (fin ? '<div class="card" style="margin-top:14px"><p class="etiqueta org">Programa completado</p><p class="texto">Has terminado las 24 semanas. Puedes empezar un nuevo ciclo con los pesos que manejas ahora.</p><button class="btn prim" id="reiniciar" style="width:100%;margin-top:10px">Empezar un nuevo ciclo</button></div>' :
       '<div class="card" style="margin-top:14px"><p class="etiqueta org">Reglas del bloque ' + esc(bloque.nombre) + (A.esDescarga(semana) ? ' · semana de descarga' : '') + '</p><p class="texto" style="font-size:14px">' +
-      esc(A.esDescarga(semana) ? 'Esta semana: menos series, −10 % de peso y un punto más de RIR. Recupera para progresar.' : bloque && PROGRAMA.REGLAS[bloque.fase]) + '</p></div>' +
-      '<div class="cab" style="margin-top:16px"><div style="font-size:15px;font-weight:600">Semana ' + semana + ' · en orden, sin fechas fijas</div><button class="btn" id="cambiar-sem" style="min-height:36px;font-size:13px">Cambiar</button></div>' +
+      esc(A.esDescarga(semana) ? 'Esta semana: menos series, −10 % de peso y un punto más de RIR. Recupera para progresar.' : reglasSem) + '</p>' +
+      '<p class="texto" style="font-size:13px;color:var(--mut);margin-top:8px">Básicos nuevos cada 4 semanas · accesorios que alternan semana A y B · objetivo: <b style="color:var(--txt)">' + (vol ? 'Volumen' : 'Definición') + '</b> (se cambia en Ajustes).</p></div>' +
+      '<a class="card" href="#/ajustes" style="margin-top:10px;display:block;text-decoration:none;color:var(--txt)"><p class="etiqueta">Calistenia · tu nivel</p><div class="niveles-cal">' +
+      ['empuje', 'traccion', 'core'].map(function (k) { const n = A.nivelCal(k); return '<span><b>' + esc(niv[k].nombre) + ' ' + n + '/' + niv[k].niveles.length + '</b><small>' + esc(A.ej(niv[k].niveles[n - 1].ej).nombre) + '</small></span>'; }).join('') + '</div></a>' +
+      '<div class="cab" style="margin-top:16px"><div style="font-size:15px;font-weight:600">Semana ' + semana + ' (' + (A.semanaAB(semana) ? 'B' : 'A') + ') · en orden, sin fechas fijas</div><button class="btn" id="cambiar-sem" style="min-height:36px;font-size:13px">Cambiar</button></div>' +
       '<div class="pila" style="margin-top:8px">' + dias + '</div>') +
       (nCambios ? '<div class="card" style="margin-top:12px;display:flex;align-items:center;gap:10px"><div style="flex:1;font-size:14px">Tienes ' + nCambios + ' ejercicio' + (nCambios > 1 ? 's' : '') + ' cambiado' + (nCambios > 1 ? 's' : '') + ' en el programa.</div><button class="btn" id="restablecer">Restablecer</button></div>' : '') +
       '<div class="cab" style="margin-top:22px"><h2 class="h2">Mis rutinas</h2><a class="btn prim pild" href="#/rutina-nueva">' + ICO.mas + 'Nueva</a></div>' +
@@ -3030,7 +3439,7 @@ window.FOTOS_EJ = ["ab-wheel", "aperturas-polea", "battle-rope", "burpees", "cam
       '<div class="hero-eti" style="margin-top:10px">Día ' + dia + ' · ' + esc(d.nombre) + ' · Bloque ' + d.bloque.n + (d.descarga ? ' · Descarga' : '') + '</div>' +
       '<h1 class="h1">' + esc(d.titulo) + '</h1><div class="sub">' + d.items.length + ' ejercicios · ~' + d.min + ' min</div>' +
       '<div class="segmento solido" role="group" aria-label="Variante"><button data-var="gimnasio" class="' + (variante === 'gimnasio' ? 'on' : '') + '">Gimnasio</button><button data-var="exterior" class="' + (variante === 'exterior' ? 'on' : '') + '">Exterior</button></div>' +
-      (d.circuito ? '<div class="nota-prog">Día en circuito: una serie de cada ejercicio del circuito seguido y descanso al final de cada ronda.</div>' : '') +
+      (d.circuito ? '<div class="nota-prog">Día en circuito: una serie de cada ejercicio del circuito seguido y descanso al final de cada ronda.' + (variante === 'gimnasio' ? ' Poca carga en piernas porque viene después del día de pierna; si puedes, deja un día de descanso entre los dos.' : '') + '</div>' : '') +
       '<div class="card" style="margin-top:12px"><p class="etiqueta">Calentamiento · ~8 min</p><ol class="claves">' + d.calentamiento.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ol></div>' +
       '<div class="card" style="margin-top:10px;padding-top:6px;padding-bottom:6px">' + d.items.map(filaEjPrograma).join('') + '</div>' +
       '<div class="card" style="margin-top:10px"><p class="etiqueta">Vuelta a la calma · ~5 min</p><ol class="claves">' + d.calma.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ol></div>' +
@@ -3191,6 +3600,7 @@ window.FOTOS_EJ = ["ab-wheel", "aperturas-polea", "battle-rope", "burpees", "cam
       '<div class="segmento solido" role="group" aria-label="Tipo de día">' +
       '<button data-tipo="entreno" class="' + (n.tipo === 'entreno' ? 'on' : '') + '" aria-pressed="' + (n.tipo === 'entreno') + '">Día de entreno</button>' +
       '<button data-tipo="descanso" class="' + (n.tipo === 'descanso' ? 'on' : '') + '" aria-pressed="' + (n.tipo === 'descanso') + '">Día de descanso</button></div>' +
+      (A.ajustes.objetivo === 'volumen' ? '<div class="nota-prog" style="margin-top:10px">Modo volumen: el menú base es low carb, así que te quedarán kcal libres. Complétalas con hidratos alrededor del entreno (arroz, patata, avena, fruta, pan integral) y algo más de grasa saludable. Orientativo, no es consejo médico.</div>' : '') +
       '<div class="card macros cuatro" style="margin-top:12px">' + macro('Kcal', t.kcal, o.kcal, '') + macro('Proteína', t.p, o.p) + macro('Carbos', t.c, o.c) + macro('Grasa', t.g, o.g) + '</div>' +
       '<div class="sub" style="text-align:center">' + (quedanK ? 'Te quedan ' + A.num(quedanK, 0) + ' kcal y ' + A.num(quedanP, 0) + ' g de proteína' : 'Objetivo del día cubierto') + '</div>' +
       '<div class="pila" style="margin-top:10px">' + n.slots.map(function (s) {
@@ -3488,13 +3898,17 @@ window.FOTOS_EJ = ["ab-wheel", "aperturas-polea", "battle-rope", "burpees", "cam
     const a = A.ajustes;
     const portada = await A.urlFoto('portada');
     const dias = a.ultimaCopia ? Math.floor((Date.now() - a.ultimaCopia) / 86400000) : null;
+    const vol = a.objetivo === 'volumen';
+    const kE = vol ? 'volEntreno' : 'objEntreno', kD = vol ? 'volDescanso' : 'objDescanso';
+    const oE = a[kE], oD = a[kD];
+    const CALI = PROGRAMA.CALISTENIA;
     if (!A.vigente(tk)) return;
     $v().innerHTML =
       '<div class="cab-volver"><a class="icono-btn" href="#/hoy" aria-label="Volver">' + ICO.volver + '</a><h1 class="h2">Ajustes</h1></div>' +
 
       '<div class="card perfil" style="margin-top:12px"><button class="avatar" id="foto-perfil" aria-label="Cambiar foto de perfil">' + await A.avatarHTML() + '</button>' +
       '<div style="flex:1"><div style="font-size:18px;font-weight:700">' + esc(a.nombre) + '</div><div class="mut" style="font-size:13px">' + a.edad + ' años · ' + A.num(a.altura / 100, 2) + ' m</div>' +
-      '<div style="font-size:12px;color:var(--grn);margin-top:2px">Definición · ' + A.num(a.objEntreno.kcal, 0) + ' / ' + A.num(a.objDescanso.kcal, 0) + ' kcal</div></div></div>' +
+      '<div style="font-size:12px;color:var(--grn);margin-top:2px">' + (vol ? 'Volumen' : 'Definición') + ' · ' + A.num(oE.kcal, 0) + ' / ' + A.num(oD.kcal, 0) + ' kcal</div></div></div>' +
       '<div class="sub">Toca tu foto para cambiarla. Las fotos se guardan solo en este iPhone, nunca en internet.</div>' +
 
       '<p class="etiqueta org" style="margin-top:18px">Mis datos</p><div class="card" style="padding-top:0;padding-bottom:0">' +
@@ -3508,11 +3922,23 @@ window.FOTOS_EJ = ["ab-wheel", "aperturas-polea", "battle-rope", "burpees", "cam
       '<div style="flex:1;display:flex;flex-direction:column;gap:8px"><button class="btn gris" id="foto-portada">' + (portada ? 'Cambiar foto' : 'Elegir foto') + '</button>' +
       (portada ? '<button class="btn peligro" id="quitar-portada">Quitar</button>' : '') + '</div></div>' +
 
-      '<p class="etiqueta grn" style="margin-top:18px">Objetivos de nutrición</p><div class="card" style="padding-top:0;padding-bottom:0">' +
+      '<p class="etiqueta org" style="margin-top:18px">Objetivo</p>' +
+      '<div class="segmento solido" role="group" aria-label="Objetivo"><button data-obj="definicion" class="' + (vol ? '' : 'on') + '">Definición</button><button data-obj="volumen" class="' + (vol ? 'on' : '') + '">Volumen</button></div>' +
+      '<div class="sub">' + (vol ? 'Volumen: +1 serie en básicos y accesorios, descansos algo más largos, cardio opcional y unas +250 kcal sobre tu mantenimiento, con más hidratos alrededor del entreno.' : 'Definición: volumen de entreno normal, cardio incluido y ligero déficit low carb.') + ' Puedes cambiarlo cuando quieras; tu historial no cambia.</div>' +
+
+      '<p class="etiqueta org" style="margin-top:18px">Calistenia · nivel</p><div class="card" style="padding-top:0;padding-bottom:0">' +
+      ['empuje', 'traccion', 'core'].map(function (k) {
+        const n = A.nivelCal(k), lista = CALI[k].niveles;
+        return '<div class="ajuste"><div class="txt"><b>' + esc(CALI[k].nombre) + ' · nivel ' + n + ' de ' + lista.length + '</b><small>' + esc(A.ej(lista[n - 1].ej).nombre) + ' · ' + lista[n - 1].s + ' × ' + lista[n - 1].r + (lista[n - 1].u ? ' s' : '') + '</small></div>' +
+          '<div style="display:flex;gap:6px"><button class="btn gris" data-cal="' + k + '" data-d="-1" aria-label="Bajar nivel" style="min-width:44px">−</button><button class="btn gris" data-cal="' + k + '" data-d="1" aria-label="Subir nivel" style="min-width:44px">+</button></div></div>';
+      }).join('') + '</div>' +
+      '<div class="sub">Subes de nivel solo cuando completas todas las series en el tope del rango. Si un nivel te cuesta, bájalo aquí.</div>' +
+
+      '<p class="etiqueta grn" style="margin-top:18px">Objetivos de nutrición · ' + (vol ? 'volumen' : 'definición') + '</p><div class="card" style="padding-top:0;padding-bottom:0">' +
       '<div class="ajuste"><div class="txt"><b>Día de entreno</b><small>kcal · proteína · carbos · grasa (g)</small></div></div>' +
-      '<div class="dos" style="grid-template-columns:repeat(4,1fr);padding-bottom:12px">' + ['kcal', 'p', 'c', 'g'].map(function (k) { return '<input class="sel" style="text-align:center;padding:0" type="number" inputmode="numeric" id="oe-' + k + '" value="' + a.objEntreno[k] + '" aria-label="Entreno ' + k + '">'; }).join('') + '</div>' +
+      '<div class="dos" style="grid-template-columns:repeat(4,1fr);padding-bottom:12px">' + ['kcal', 'p', 'c', 'g'].map(function (k) { return '<input class="sel" style="text-align:center;padding:0" type="number" inputmode="numeric" id="oe-' + k + '" value="' + oE[k] + '" aria-label="Entreno ' + k + '">'; }).join('') + '</div>' +
       '<div class="ajuste"><div class="txt"><b>Día de descanso</b></div></div>' +
-      '<div class="dos" style="grid-template-columns:repeat(4,1fr);padding-bottom:12px">' + ['kcal', 'p', 'c', 'g'].map(function (k) { return '<input class="sel" style="text-align:center;padding:0" type="number" inputmode="numeric" id="od-' + k + '" value="' + a.objDescanso[k] + '" aria-label="Descanso ' + k + '">'; }).join('') + '</div></div>' +
+      '<div class="dos" style="grid-template-columns:repeat(4,1fr);padding-bottom:12px">' + ['kcal', 'p', 'c', 'g'].map(function (k) { return '<input class="sel" style="text-align:center;padding:0" type="number" inputmode="numeric" id="od-' + k + '" value="' + oD[k] + '" aria-label="Descanso ' + k + '">'; }).join('') + '</div></div>' +
       '<button class="btn" id="obj-def" style="width:100%;margin-top:8px;background:transparent;color:var(--mut)">Volver a los valores recomendados</button>' +
 
       '<p class="etiqueta org" style="margin-top:18px">Entreno</p><div class="card" style="padding-top:0;padding-bottom:0">' +
@@ -3520,7 +3946,7 @@ window.FOTOS_EJ = ["ab-wheel", "aperturas-polea", "battle-rope", "burpees", "cam
       '<div class="ajuste"><div class="txt"><b>Mantener la pantalla encendida</b><small>' + (A.pantallaDisponible() ? 'Durante el entreno' : 'Tu versión de iOS no lo permite: sube el bloqueo automático a 5 min en Ajustes del iPhone') + '</small></div>' + interruptor('a-pantalla', a.pantalla, 'Pantalla encendida') + '</div>' +
       '<div class="ajuste"><div class="txt"><b>Subida de peso · barra y máquinas</b><small>kg</small></div>' + num('a-incb', a.incBarra, 0.5) + '</div>' +
       '<div class="ajuste"><div class="txt"><b>Subida de peso · mancuernas</b><small>kg</small></div>' + num('a-incm', a.incMancuerna, 0.5) + '</div></div>' +
-      '<button class="btn" id="probar" style="width:100%;margin-top:8px">Probar el sonido</button>' +
+      '<button class="btn" id="probar" style="width:100%;margin-top:8px">Probar el sonido</button><div class="sub" id="estado-audio" role="status" style="text-align:center"></div>' +
 
       '<p class="etiqueta org" style="margin-top:18px">Copia de seguridad</p><div class="card" style="display:flex;flex-direction:column;gap:10px">' +
       '<p class="texto" style="font-size:14px">Tus datos se guardan solo en este iPhone. Exporta una copia cada semana y guárdala en iCloud Drive (Compartir → Guardar en Archivos).</p>' +
@@ -3540,11 +3966,12 @@ window.FOTOS_EJ = ["ab-wheel", "aperturas-polea", "battle-rope", "burpees", "cam
     enlazarNum('a-incb', function (v) { a.incBarra = Math.max(0.5, v); });
     enlazarNum('a-incm', function (v) { a.incMancuerna = Math.max(0.5, v); });
     ['kcal', 'p', 'c', 'g'].forEach(function (k) {
-      enlazarNum('oe-' + k, function (v) { a.objEntreno = Object.assign({}, a.objEntreno); a.objEntreno[k] = Math.round(v); });
-      enlazarNum('od-' + k, function (v) { a.objDescanso = Object.assign({}, a.objDescanso); a.objDescanso[k] = Math.round(v); });
+      enlazarNum('oe-' + k, function (v) { a[kE] = Object.assign({}, a[kE]); a[kE][k] = Math.round(v); });
+      enlazarNum('od-' + k, function (v) { a[kD] = Object.assign({}, a[kD]); a[kD][k] = Math.round(v); });
     });
     document.getElementById('obj-def').onclick = async function () {
-      await A.guardarAjustes({ objEntreno: Object.assign({}, A.AJUSTES_DEF.objEntreno), objDescanso: Object.assign({}, A.AJUSTES_DEF.objDescanso) });
+      const c = {}; c[kE] = Object.assign({}, A.AJUSTES_DEF[kE]); c[kD] = Object.assign({}, A.AJUSTES_DEF[kD]);
+      await A.guardarAjustes(c);
       A.vistas.ajustes(); A.toast('Objetivos restablecidos');
     };
     $v().querySelectorAll('.interruptor').forEach(function (b) {
@@ -3555,7 +3982,29 @@ window.FOTOS_EJ = ["ab-wheel", "aperturas-polea", "battle-rope", "burpees", "cam
         if (b.id === 'a-pantalla') A.guardarAjustes({ pantalla: on });
       };
     });
-    document.getElementById('probar').onclick = function () { A.activarAudio(); setTimeout(function () { A.pitido('fin'); }, 50); };
+    document.getElementById('probar').onclick = function () {
+      A.activarAudio();
+      setTimeout(function () {
+        const via = A.pitido('fin');
+        const est = document.getElementById('estado-audio');
+        if (est) est.textContent = via === 'webaudio' ? 'Audio activo. Si no lo has oído: sube el volumen con los botones laterales.' : via === 'elemento' ? 'Audio activo (modo de respaldo). Si no lo has oído: sube el volumen y quita el modo silencio.' : 'El iPhone ha bloqueado el audio. Toca de nuevo «Probar el sonido».';
+      }, 80);
+    };
+    $v().querySelectorAll('[data-obj]').forEach(function (b) {
+      b.onclick = async function () {
+        if (b.dataset.obj === a.objetivo) return;
+        await A.guardarAjustes({ objetivo: b.dataset.obj });
+        A.vistas.ajustes(); A.toast(b.dataset.obj === 'volumen' ? 'Modo volumen activado' : 'Modo definición activado');
+      };
+    });
+    $v().querySelectorAll('[data-cal]').forEach(function (b) {
+      b.onclick = async function () {
+        const k = b.dataset.cal, n = A.nivelCal(k) + Number(b.dataset.d);
+        if (n < 1 || n > CALI[k].niveles.length) return;
+        const c = Object.assign({ empuje: 1, traccion: 1, core: 1 }, a.calistenia || {}); c[k] = n;
+        await A.guardarAjustes({ calistenia: c }); A.vistas.ajustes();
+      };
+    });
 
     async function guardarFoto(id, maxLado) {
       const f = await A.elegirFoto(); if (!f) return;
@@ -3611,7 +4060,7 @@ window.FOTOS_EJ = ["ab-wheel", "aperturas-polea", "battle-rope", "burpees", "cam
 (function () {
   'use strict';
   const A = window.A;
-  A.VERSION = '2.3.0';
+  A.VERSION = '2.4.0';
 
   const $vista = document.getElementById('view');
   const $tabbar = document.getElementById('tabbar');
@@ -3649,6 +4098,7 @@ window.FOTOS_EJ = ["ab-wheel", "aperturas-polea", "battle-rope", "burpees", "cam
     return null;
   }
 
+  let navId = 0;
   async function navegar() {
     if (rutaAnterior.indexOf('#/ejercicios') === 0 && A.estadoLista) A.estadoLista.scroll = window.scrollY;
     rutaAnterior = location.hash;
@@ -3661,8 +4111,11 @@ window.FOTOS_EJ = ["ab-wheel", "aperturas-polea", "battle-rope", "burpees", "cam
     $vista.classList.toggle('sin-tabbar', !r[1]);
     $vista.classList.remove('con-descanso');
     $tabbar.querySelectorAll('a').forEach(function (a) { a.classList.toggle('on', a.dataset.tab === r[0]); });
+    const mia = ++navId;
     try {
-      limpieza = await r[2]();
+      const l = await r[2]();
+      // Si mientras cargaba ya se navegó a otra pantalla, se limpia esta en lugar de quedarse colgada
+      if (mia === navId) limpieza = l; else if (typeof l === 'function') { try { l(); } catch (e) { /* nada */ } }
     } catch (err) {
       console.error(err);
       $vista.innerHTML = '<div class="vacio">Algo ha fallado al cargar esta pantalla.<br><small>' + A.esc(err && err.message) + '</small></div><a class="btn" href="#/hoy">Ir a Hoy</a>';
@@ -3672,7 +4125,7 @@ window.FOTOS_EJ = ["ab-wheel", "aperturas-polea", "battle-rope", "burpees", "cam
 
   /* ───────── Arranque ───────── */
   (async function () {
-    try { await A.cargarAjustes(); await A.cargarFotosEj(); } catch (e) { console.error(e); }
+    try { await A.cargarAjustes(); await A.cargarFotosEj(); await A.migrarCambios(); } catch (e) { console.error(e); }
     DB.pedirPersistencia();
     if (!location.hash) location.replace('#/hoy');
     navegar();
