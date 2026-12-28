@@ -1293,8 +1293,96 @@ window.EJERCICIOS_BASE = [
 
   </script>
   <script>
-/* App Gym · ejercicios que tienen imagen de técnica incluida en la app. */
-window.FOTOS_EJ = ["ab-wheel", "aperturas-polea", "battle-rope", "burpees", "caminata-inclinada", "colgarse-activo", "contractor-pecho", "crunch-polea", "curl-banda", "curl-barra-ez", "curl-femoral", "curl-femoral-tumbado", "curl-inclinado", "curl-mancuernas", "curl-martillo", "curl-predicador", "dead-bug", "dominadas", "dominadas-asistidas", "dominadas-neutras", "dominadas-supinas", "elevacion-piernas-colgado", "elevaciones-laterales", "elevaciones-laterales-polea", "extension-cuadriceps", "extension-triceps-cabeza", "extension-triceps-polea", "face-pull", "face-pull-banda", "farmer-walk", "flexiones", "flexiones-declinadas", "flexiones-diamante", "flexiones-inclinadas", "fondos-banco", "fondos-negativos", "fondos-paralelas", "gemelos-pie", "gemelos-sentado", "hiit-bici", "hip-thrust", "hollow-hold", "jalon-agarre-estrecho", "jalon-pecho", "kettlebell-swing", "l-sit-rodillas", "mountain-climbers", "negativas-dominada", "pajaro-maquina", "pallof-press", "peso-muerto-rumano", "peso-muerto-rumano-mancuernas", "pike-push-up", "plancha", "plancha-lateral", "prensa", "press-arnold", "press-banca-cerrado", "press-banca-mancuernas", "press-banca-plano", "press-frances", "press-inclinado-barra", "press-inclinado-mancuernas", "press-mancuernas-hombro", "press-militar", "press-pecho-maquina", "puente-gluteo-unilateral", "pullover-polea", "remo-australiano", "remo-barra", "remo-mancuerna", "remo-maquina", "remo-pecho-apoyado", "remo-polea", "remo-t", "saltos-cajon", "sentadilla-bulgara", "sentadilla-frontal", "sentadilla-goblet", "sentadilla-hack", "sentadilla-pistol-asistida", "sentadilla-salto", "sentadilla-trasera", "sprints-cinta", "step-up", "v-sit", "zancadas"];
+/* App Gym · imágenes de técnica incluidas en la app: id -> huella (cambia si cambia la imagen). */
+window.FOTOS_EJ = {
+  "ab-wheel": "68f3158e260e",
+  "aperturas-polea": "a7c77af8bc80",
+  "battle-rope": "91f7a4d44302",
+  "burpees": "2c54dbaa0943",
+  "caminata-inclinada": "950abe21cf45",
+  "colgarse-activo": "e9dc46c4396b",
+  "contractor-pecho": "c64f46f5f365",
+  "crunch-polea": "141750d0e613",
+  "curl-banda": "713faba40f31",
+  "curl-barra-ez": "bb8aa8612b65",
+  "curl-femoral": "587bbeca2ef6",
+  "curl-femoral-tumbado": "608aabb812b3",
+  "curl-inclinado": "f32a7112a18d",
+  "curl-mancuernas": "dcc0d9e2a684",
+  "curl-martillo": "796d0f8c2f22",
+  "curl-predicador": "28da9b5a27b6",
+  "dead-bug": "7b0410747a23",
+  "dominadas": "66c1a6af917c",
+  "dominadas-asistidas": "cce8cc8c5a4b",
+  "dominadas-neutras": "cc3941303705",
+  "dominadas-supinas": "e99947d5ff3a",
+  "elevacion-piernas-colgado": "685390aa8bee",
+  "elevaciones-laterales": "0d2f65347b3d",
+  "elevaciones-laterales-polea": "53d0ca292de8",
+  "extension-cuadriceps": "537869bc6864",
+  "extension-triceps-cabeza": "edf8e2a5425c",
+  "extension-triceps-polea": "783bc31bcae9",
+  "face-pull": "16302a927eb0",
+  "face-pull-banda": "64da5abb777d",
+  "farmer-walk": "bd1acd573064",
+  "flexiones": "b06512eae4e8",
+  "flexiones-declinadas": "9239ea4931ee",
+  "flexiones-diamante": "98d4caf30f66",
+  "flexiones-inclinadas": "8df6eefb43b6",
+  "fondos-banco": "0aa03e6337ce",
+  "fondos-negativos": "1a16a73756bd",
+  "fondos-paralelas": "5288c697acf6",
+  "gemelos-pie": "1831a0e71a3c",
+  "gemelos-sentado": "9ddf5dcfc9cd",
+  "hiit-bici": "3236d3610566",
+  "hip-thrust": "d7fca2933f4a",
+  "hollow-hold": "c8190ebb833b",
+  "jalon-agarre-estrecho": "02b0cb42721f",
+  "jalon-pecho": "53bff230c17b",
+  "kettlebell-swing": "aaca9d2a2ec1",
+  "l-sit-rodillas": "6106778c06e8",
+  "mountain-climbers": "5c225f87ebcf",
+  "negativas-dominada": "91184cc16bd1",
+  "pajaro-maquina": "d332cbd47366",
+  "pallof-press": "ec7e8ada85e1",
+  "peso-muerto-rumano": "92dc24ab322b",
+  "peso-muerto-rumano-mancuernas": "70d736dd969c",
+  "pike-push-up": "74831c00b48a",
+  "plancha": "ac08d967b3cb",
+  "plancha-lateral": "b8b62d72df95",
+  "prensa": "dba6c1bef479",
+  "press-arnold": "0be91ce78ad9",
+  "press-banca-cerrado": "d0ec17bd4a29",
+  "press-banca-mancuernas": "af4612410807",
+  "press-banca-plano": "e17ccfa119ec",
+  "press-frances": "3280579ebbc7",
+  "press-inclinado-barra": "ae541211f201",
+  "press-inclinado-mancuernas": "69351aa88624",
+  "press-mancuernas-hombro": "c3abaee52619",
+  "press-militar": "f0ac9b04bf2b",
+  "press-pecho-maquina": "474bda19789b",
+  "puente-gluteo-unilateral": "6d2f679d4dc6",
+  "pullover-polea": "ed491a995f2a",
+  "remo-australiano": "27dd0d4ef80c",
+  "remo-barra": "d25dc4a65771",
+  "remo-mancuerna": "9675546a1bae",
+  "remo-maquina": "f3c1a17c003c",
+  "remo-pecho-apoyado": "fa5b4321402c",
+  "remo-polea": "8f23c6e5ef61",
+  "remo-t": "e1862cc71f2c",
+  "saltos-cajon": "974a67ebc4ed",
+  "sentadilla-bulgara": "c21527187848",
+  "sentadilla-frontal": "b63faee1952e",
+  "sentadilla-goblet": "c5f77c3b7f62",
+  "sentadilla-hack": "8f4a0e188b77",
+  "sentadilla-pistol-asistida": "a3b299e931ca",
+  "sentadilla-salto": "9e5252c4d005",
+  "sentadilla-trasera": "efe19f542bf4",
+  "sprints-cinta": "3abd97ced348",
+  "step-up": "043b60231779",
+  "v-sit": "557eb6dbc4f6",
+  "zancadas": "0bbbf1b378d8"
+};
 
   </script>
   <script>
@@ -2041,13 +2129,12 @@ window.FOTOS_EJ = ["ab-wheel", "aperturas-polea", "battle-rope", "burpees", "cam
     fotos.forEach(function (f) { if (f.tipo === 'ejercicio' && f.ej && f.blob) A.fotosEj[f.ej] = URL.createObjectURL(f.blob); });
   };
   // Imágenes de técnica de la app: grande para la ficha y miniatura para las listas
-  const FOTOS = {};
-  (window.FOTOS_EJ || []).forEach(function (id) { FOTOS[id] = true; });
-  A.fotoApp = function (e) { return e && !e.propio && FOTOS[e.id] ? 'fotos/' + e.id + '.jpg' : null; };
+  const FOTOS = window.FOTOS_EJ || {};   // id -> huella: la URL cambia solo si cambia la imagen
+  A.fotoApp = function (e) { return e && !e.propio && FOTOS[e.id] ? 'fotos/' + e.id + '.jpg?v=' + FOTOS[e.id] : null; };
   // Orden: tu foto > imagen de la app > dibujo
   A.iconoEj = function (e) {
     if (e && A.fotosEj[e.id]) return A.fotosEj[e.id];
-    if (A.fotoApp(e)) return 'fotos/min/' + e.id + '.jpg';
+    if (A.fotoApp(e)) return 'fotos/min/' + e.id + '.jpg?v=' + FOTOS[e.id];
     return IMG('ex/' + ((e && e.icono) || 'generico'));
   };
   const SIN_PESO = ['Peso corporal', 'Barra fija', 'Paralelas', 'Cinta / bici', 'Cuerda', 'Banda elástica'];
@@ -4174,6 +4261,7 @@ window.FOTOS_EJ = ["ab-wheel", "aperturas-polea", "battle-rope", "burpees", "cam
       '<div style="font-size:13px;color:' + (dias === null || dias >= 7 ? 'var(--org)' : 'var(--mut)') + '">Última copia: ' + (dias === null ? 'nunca' : dias === 0 ? 'hoy' : 'hace ' + dias + ' días') + '</div></div>' +
 
       '<button class="btn peligro" id="borrar-todo" style="width:100%;margin-top:22px">Borrar todos mis datos</button>' +
+      '<button class="btn gris" id="buscar-act" style="width:100%;margin-top:14px">Buscar actualización</button>' +
       '<div class="legal" style="margin-top:14px">App Gym · v' + A.VERSION + ' · sin cuentas ni servidores · funciona sin conexión.<br>La app no da consejo médico. Ante dolor, mareo o cualquier síntoma, para y consulta a un profesional.</div>';
 
     // Datos personales y números: se guardan al salir del campo
@@ -4186,6 +4274,12 @@ window.FOTOS_EJ = ["ab-wheel", "aperturas-polea", "battle-rope", "burpees", "cam
     enlazarNum('a-incm', function (v) { a.incMancuerna = Math.max(0.5, v); });
     document.getElementById('a-atajo').onchange = function (e) { A.guardarAjustes({ atajoMusica: e.target.value.trim() || 'LOS40' }); };
     document.getElementById('probar-musica').onclick = function () { A.abrirMusica(); };
+    document.getElementById('buscar-act').onclick = async function () {
+      this.disabled = true; this.textContent = 'Buscando…';
+      const ok = await A.buscarActualizacion();
+      const b = this;
+      setTimeout(function () { b.disabled = false; b.textContent = 'Buscar actualización'; A.toast(ok ? 'Tienes la última versión (v' + A.VERSION + '). Si hay otra, la app se recargará sola.' : 'Sin conexión: inténtalo con cobertura.'); }, 2500);
+    };
     enlazarNum('a-barra', function (v) { a.barraOlimpica = Math.max(0, v); });
     enlazarNum('a-barraez', function (v) { a.barraEz = Math.max(0, v); });
     document.getElementById('a-discos').onchange = function (e) {
@@ -4288,7 +4382,7 @@ window.FOTOS_EJ = ["ab-wheel", "aperturas-polea", "battle-rope", "burpees", "cam
 (function () {
   'use strict';
   const A = window.A;
-  A.VERSION = '2.7.0';
+  A.VERSION = '2.8.0';
 
   const $vista = document.getElementById('view');
   const $tabbar = document.getElementById('tabbar');
@@ -4361,27 +4455,38 @@ window.FOTOS_EJ = ["ab-wheel", "aperturas-polea", "battle-rope", "burpees", "cam
   })();
 
   // Service worker: modo sin conexión y aviso de versión nueva
+  /* Actualizaciones: el service worker nuevo se instala rápido y se activa solo.
+     La app se recarga para usarlo, salvo en mitad de un entreno (entonces avisa y espera). */
+  A.buscarActualizacion = function () {
+    if (!A._reg) return Promise.resolve(false);
+    return A._reg.update().then(function () { return true; }).catch(function () { return false; });
+  };
   if ('serviceWorker' in navigator) {
     window.addEventListener('load', function () {
       const habiaControlador = !!navigator.serviceWorker.controller;
       navigator.serviceWorker.register('sw.js').then(function (reg) {
-        function avisar(sw) { A.toast('Hay una versión nueva de la app', { texto: 'Actualizar', fn: function () { sw.postMessage('actualizar'); } }); }
-        if (reg.waiting && habiaControlador) avisar(reg.waiting);
+        A._reg = reg;
+        if (reg.waiting) reg.waiting.postMessage('actualizar');
         reg.addEventListener('updatefound', function () {
           const nuevo = reg.installing;
-          nuevo.addEventListener('statechange', function () {
-            if (nuevo.state === 'installed' && navigator.serviceWorker.controller) avisar(nuevo);
+          if (nuevo) nuevo.addEventListener('statechange', function () {
+            if (nuevo.state === 'installed' && navigator.serviceWorker.controller) nuevo.postMessage('actualizar');
           });
         });
-        // Busca actualizaciones cada vez que vuelves a abrir la app
+        // Busca actualizaciones al abrir y cada vez que vuelves a la app
+        reg.update().catch(function () {});
         document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') reg.update().catch(function () {}); });
       }).catch(function () { /* sin service worker la app funciona igual con conexión */ });
-      let recargando = false;
+      let recargando = false, pendiente = false;
+      function recargar() { if (recargando) return; recargando = true; location.reload(); }
       navigator.serviceWorker.addEventListener('controllerchange', function () {
-        if (recargando || !habiaControlador) return;
-        recargando = true;
-        location.reload();
+        if (!habiaControlador) return;
+        if (location.hash.indexOf('#/entreno') === 0) {
+          pendiente = true;
+          A.toast('App actualizada: se aplicará al salir del entreno', { texto: 'Ahora', fn: recargar });
+        } else recargar();
       });
+      window.addEventListener('hashchange', function () { if (pendiente && location.hash.indexOf('#/entreno') !== 0) recargar(); });
     });
   }
 })();
