@@ -1812,6 +1812,7 @@ window.FOTOS_EJ = ["ab-wheel", "aperturas-polea", "battle-rope", "burpees", "cam
     volDescanso: { kcal: 2310, p: 150, c: 180, g: 110 },
     calistenia: { empuje: 1, traccion: 1, core: 1 },
     // v2.5 · barra y discos
+    pesosPartida: {},
     barraOlimpica: 20, barraEz: 10, discosDisp: [25, 20, 15, 10, 5, 2.5, 1.25],
     ultimaCopia: null
   };
@@ -2093,6 +2094,36 @@ window.FOTOS_EJ = ["ab-wheel", "aperturas-polea", "battle-rope", "burpees", "cam
     return g;
   };
 
+  /* ───────── Pesos de partida (v2.6) ─────────
+     Peso con el que haces 8–10 repeticiones en los básicos. Las variantes se estiman con
+     proporciones habituales y conservadoras (en mancuernas, peso de cada mancuerna). */
+  A.PARTIDA = ['press-banca-plano', 'press-inclinado-barra', 'press-militar', 'jalon-pecho', 'remo-barra', 'remo-mancuerna',
+    'sentadilla-trasera', 'sentadilla-hack', 'prensa', 'peso-muerto-rumano', 'hip-thrust', 'curl-barra-ez'];
+  const DERIVA = {
+    'press-inclinado-barra': ['press-banca-plano', 0.8], 'press-banca-mancuernas': ['press-banca-plano', 0.36],
+    'press-inclinado-mancuernas': ['press-banca-plano', 0.3], 'press-pecho-maquina': ['press-banca-plano', 0.9],
+    'press-banca-cerrado': ['press-banca-plano', 0.8], 'press-banca-plano': ['press-inclinado-barra', 1.2],
+    'press-mancuernas-hombro': ['press-militar', 0.38], 'press-arnold': ['press-militar', 0.33],
+    'elevaciones-laterales': ['press-militar', 0.15],
+    'jalon-agarre-estrecho': ['jalon-pecho', 1], 'remo-polea': ['jalon-pecho', 0.9], 'pullover-polea': ['jalon-pecho', 0.4],
+    'remo-t': ['remo-barra', 0.8], 'remo-maquina': ['remo-barra', 0.9], 'remo-pecho-apoyado': ['remo-mancuerna', 0.75],
+    'remo-mancuerna': ['remo-barra', 0.4],
+    'sentadilla-frontal': ['sentadilla-trasera', 0.75], 'sentadilla-goblet': ['sentadilla-trasera', 0.25],
+    'sentadilla-bulgara': ['sentadilla-trasera', 0.18], 'zancadas': ['sentadilla-trasera', 0.18],
+    'sentadilla-hack': ['sentadilla-trasera', 1.1], 'prensa': ['sentadilla-trasera', 2],
+    'peso-muerto-rumano-mancuernas': ['peso-muerto-rumano', 0.38], 'hip-thrust': ['peso-muerto-rumano', 1.2],
+    'curl-predicador': ['curl-barra-ez', 0.85], 'curl-mancuernas': ['curl-barra-ez', 0.4],
+    'curl-martillo': ['curl-barra-ez', 0.45], 'curl-inclinado': ['curl-barra-ez', 0.33]
+  };
+  // Devuelve { kg, estimado } para 8–10 reps, o null si no hay datos
+  A.pesoPartida = function (id, prof) {
+    const pp = A.ajustes.pesosPartida || {};
+    if (pp[id]) return { kg: pp[id], estimado: false };
+    if ((prof || 0) > 2 || !DERIVA[id]) return null;
+    const base = A.pesoPartida(DERIVA[id][0], (prof || 0) + 1);
+    return base ? { kg: base.kg * DERIVA[id][1], estimado: true } : null;
+  };
+
   /* ───────── Rangos ───────── */
   A.rango = function (r) {
     const m = String(r).match(/(\d+)(?:\s*[–-]\s*(\d+))?/);
@@ -2258,6 +2289,15 @@ window.FOTOS_EJ = ["ab-wheel", "aperturas-polea", "battle-rope", "burpees", "cam
     } else if (prev && prev.descarga) {
       kg = Math.max.apply(null, prev.series.map(function (s) { return s.kg || 0; }));
       kg = A.redondear(kg / 0.9, A.incremento(e));
+    }
+    if (!prev && usaPeso && !A.conLastre(e)) {
+      const pp = A.pesoPartida(item.ej);
+      if (pp) {
+        // Ajusta el peso de 8–10 reps al rango de hoy (1RM estimado), un 5 % por debajo para empezar con margen
+        const rm = A.e1rm(pp.kg, 9), objetivo = rg.max || 10;
+        kg = Math.max(A.incremento(e), Math.floor((rm / (1 + objetivo / 30)) * 0.95 / A.incremento(e)) * A.incremento(e));
+        res.nota = (pp.estimado ? 'Peso estimado a partir de tus pesos de partida' : 'Peso según tus pesos de partida') + ': ajústalo en la primera serie si hace falta.';
+      }
     }
     if (descarga && kg) { kg = A.redondear(kg * 0.9, A.incremento(e)); res.nota = 'Semana de descarga: −10 % de peso y menos series.'; }
     for (let i = 0; i < item.s; i++) {
@@ -2751,6 +2791,8 @@ window.FOTOS_EJ = ["ab-wheel", "aperturas-polea", "battle-rope", "burpees", "cam
       '<a class="semana-cab" href="#/programa"><b>SEM ' + semana + '<span style="font-size:22px;color:var(--mut)">/24</span></b><span>' + esc(bloque.nombre) + (A.esDescarga(semana) ? ' · descarga' : ' · descarga sem ' + proxDescarga) + '</span></a></div>' +
       '<div class="tira-dias">' + tira + '</div>' +
       heroHTML +
+      (!activa && !(await DB.todos('sesiones')).length && !Object.keys(A.ajustes.pesosPartida || {}).length
+        ? '<a class="aviso" href="#/pesos-partida" style="margin-top:12px;text-decoration:none;color:var(--txt)">' + ICO.aviso + '<div><b>Pon tus pesos de partida.</b> 1 minuto: así la app te propone el peso de cada serie desde el primer entreno.</div></a>' : '') +
       A.tarjetaNutricion(nut) +
       avisoCopia;
 
@@ -4012,6 +4054,34 @@ window.FOTOS_EJ = ["ab-wheel", "aperturas-polea", "battle-rope", "burpees", "cam
   function num(id, valor, paso) { return '<input type="number" id="' + id + '" value="' + valor + '" step="' + (paso || 1) + '" inputmode="decimal">'; }
   function interruptor(id, on, etiqueta) { return '<button class="interruptor" id="' + id + '" role="switch" aria-checked="' + !!on + '" aria-label="' + esc(etiqueta) + '"></button>'; }
 
+  A.vistas.pesosPartida = async function () {
+    const tk = A.tick();
+    await A.ejercicios();
+    const pp = A.ajustes.pesosPartida || {};
+    if (!A.vigente(tk)) return;
+    $v().innerHTML =
+      '<div class="cab-volver"><a class="icono-btn" href="#/ajustes" aria-label="Volver">' + ICO.volver + '</a><h1 class="h2">Pesos de partida</h1></div>' +
+      '<p class="texto" style="margin-top:8px">Escribe el peso con el que haces <b>8–10 repeticiones con buena técnica</b>, sin llegar al fallo. En mancuernas, el peso de cada una. Deja en blanco lo que no sepas.</p>' +
+      '<div class="card" style="margin-top:12px;padding-top:0;padding-bottom:0">' +
+      A.PARTIDA.map(function (id) {
+        const e = A.ej(id);
+        return '<div class="ajuste"><img src="' + A.iconoEj(e) + '" alt="" style="width:44px;height:44px;border-radius:10px;object-fit:cover;flex:none">' +
+          '<div class="txt"><b>' + esc(e.nombre) + '</b><small>' + (e.material === 'Mancuernas' ? 'kg por mancuerna' : 'kg') + '</small></div>' +
+          '<input type="number" inputmode="decimal" step="0.5" data-pp="' + id + '" value="' + (pp[id] != null ? pp[id] : '') + '" placeholder="—" aria-label="' + esc(e.nombre) + '"></div>';
+      }).join('') + '</div>' +
+      '<div class="sub">Con esto la app calcula también las variantes que irán saliendo (press con mancuernas, sentadilla frontal, remo en T…) y te las marca como estimadas. Cuando ya hayas hecho un ejercicio, manda lo que hiciste de verdad.</div>' +
+      '<a class="btn grande prim" href="#/ajustes" style="margin-top:16px">LISTO</a>';
+    $v().querySelectorAll('[data-pp]').forEach(function (inp) {
+      inp.onchange = function () {
+        const v = parseFloat(String(inp.value).replace(',', '.'));
+        const n = Object.assign({}, A.ajustes.pesosPartida || {});
+        if (isNaN(v) || v <= 0) delete n[inp.dataset.pp]; else n[inp.dataset.pp] = Math.round(v * 2) / 2;
+        A.guardarAjustes({ pesosPartida: n });
+      };
+    });
+    window.scrollTo(0, 0);
+  };
+
   A.vistas.ajustes = async function () {
     const tk = A.tick();
     const a = A.ajustes;
@@ -4060,6 +4130,7 @@ window.FOTOS_EJ = ["ab-wheel", "aperturas-polea", "battle-rope", "burpees", "cam
       '<div class="dos" style="grid-template-columns:repeat(4,1fr);padding-bottom:12px">' + ['kcal', 'p', 'c', 'g'].map(function (k) { return '<input class="sel" style="text-align:center;padding:0" type="number" inputmode="numeric" id="od-' + k + '" value="' + oD[k] + '" aria-label="Descanso ' + k + '">'; }).join('') + '</div></div>' +
       '<button class="btn" id="obj-def" style="width:100%;margin-top:8px;background:transparent;color:var(--mut)">Volver a los valores recomendados</button>' +
 
+      '<a class="card" href="#/pesos-partida" style="margin-top:18px;display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--txt)"><div style="flex:1"><b>Pesos de partida</b><div class="mut" style="font-size:13px">' + Object.keys(a.pesosPartida || {}).length + ' de ' + A.PARTIDA.length + ' básicos rellenados · la app propone el peso desde el primer día</div></div>' + ICO.chev + '</a>' +
       '<p class="etiqueta org" style="margin-top:18px">Entreno</p><div class="card" style="padding-top:0;padding-bottom:0">' +
       '<div class="ajuste"><div class="txt"><b>Sonidos del entreno</b><small>Fin del descanso, cuenta atrás y temporizadores. Suena con la app abierta, por encima de tu música. Sube el volumen del iPhone.</small></div>' + interruptor('a-sonido', a.sonido, 'Sonido') + '</div>' +
       '<div class="ajuste"><div class="txt"><b>Mantener la pantalla encendida</b><small>' + (A.pantallaDisponible() ? 'Durante el entreno' : 'Tu versión de iOS no lo permite: sube el bloqueo automático a 5 min en Ajustes del iPhone') + '</small></div>' + interruptor('a-pantalla', a.pantalla, 'Pantalla encendida') + '</div>' +
@@ -4188,7 +4259,7 @@ window.FOTOS_EJ = ["ab-wheel", "aperturas-polea", "battle-rope", "burpees", "cam
 (function () {
   'use strict';
   const A = window.A;
-  A.VERSION = '2.5.0';
+  A.VERSION = '2.6.0';
 
   const $vista = document.getElementById('view');
   const $tabbar = document.getElementById('tabbar');
@@ -4223,6 +4294,7 @@ window.FOTOS_EJ = ["ab-wheel", "aperturas-polea", "battle-rope", "burpees", "cam
     if (p === 'progreso') return ['progreso', true, function () { return A.vistas.progreso(q); }];
     if (p === 'sesion') return ['progreso', true, function () { return A.vistas.sesion(r[1], q); }];
     if (p === 'ajustes') return ['hoy', true, function () { return A.vistas.ajustes(); }];
+    if (p === 'pesos-partida') return ['hoy', false, function () { return A.vistas.pesosPartida(); }];
     return null;
   }
 
