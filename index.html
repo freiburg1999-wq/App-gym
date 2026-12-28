@@ -4248,9 +4248,9 @@ window.FOTOS_EJ = {
       '<div class="ajuste"><div class="txt"><b>Barra EZ</b><small>kg</small></div>' + num('a-barraez', a.barraEz, 0.5) + '</div>' +
       '<div class="ajuste"><div class="txt"><b>Discos de tu gimnasio</b><small>kg, separados por comas</small></div><input type="text" id="a-discos" inputmode="decimal" value="' + esc((a.discosDisp || []).map(A.numDisco).join(', ')) + '" style="max-width:160px"></div></div>' +
       '<details class="card" style="margin-top:8px"><summary style="font-weight:600;cursor:pointer">Cómo crear el atajo de música (1 minuto)</summary><ol class="claves" style="margin-top:10px">' +
-      '<li>Abre la app <b>Atajos</b> del iPhone y toca <b>+</b>.</li><li>Toca <b>Añadir acción</b>, busca <b>Abrir app</b> y elige <b>LOS40</b> (o la app de música que quieras).</li>' +
-      '<li>Arriba, cambia el nombre del atajo a <b>' + esc(a.atajoMusica || 'LOS40') + '</b> (exactamente igual que en el campo de arriba) y toca OK.</li>' +
-      '<li>En el entreno, toca la nota musical: se abre la radio. Vuelve a App Gym deslizando o desde la pantalla de inicio; el entreno sigue donde estaba.</li></ol>' +
+      '<li><span>Abre la app <b>Atajos</b> del iPhone y toca <b>+</b>.</span></li><li><span>Toca <b>Añadir acción</b>, busca <b>Abrir app</b> y elige <b>LOS40</b> (o la app de música que quieras).</span></li>' +
+      '<li><span>Arriba, cambia el nombre del atajo a <b>' + esc(a.atajoMusica || 'LOS40') + '</b> (exactamente igual que en el campo de arriba) y toca OK.</span></li>' +
+      '<li><span>En el entreno, toca la nota musical: se abre la radio. Vuelve a App Gym deslizando o desde la pantalla de inicio; el entreno sigue donde estaba.</span></li></ol>' +
       '<button class="btn gris" id="probar-musica" style="width:100%;margin-top:8px">' + ICO.musica + 'Probar el atajo</button></details>' +
       '<button class="btn" id="probar" style="width:100%;margin-top:8px">Probar el sonido</button><div class="sub" id="estado-audio" role="status" style="text-align:center"></div>' +
 
@@ -4382,7 +4382,7 @@ window.FOTOS_EJ = {
 (function () {
   'use strict';
   const A = window.A;
-  A.VERSION = '2.9.0';
+  A.VERSION = '2.9.1';
 
   const $vista = document.getElementById('view');
   const $tabbar = document.getElementById('tabbar');
