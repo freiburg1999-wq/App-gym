@@ -436,6 +436,24 @@ body.con-fondo #view { padding-top: calc(var(--top) + 76px); }
 .fin-descanso { animation: parpadeo .45s ease-in-out 6 alternate; }
 @keyframes parpadeo { from { filter: brightness(1); } to { filter: brightness(1.6); } }
 
+/* v2.5 · discos, calentamiento y series por músculo */
+.discos-linea { display: block; width: 100%; margin-top: 8px; padding: 10px 12px; border-radius: 12px; background: var(--card2); color: var(--mut); font-size: 14px; text-align: center; border: 0; font-family: inherit; }
+.cal-kg { display: flex; align-items: center; gap: 8px; width: 100%; text-align: left; border: 0; font-family: inherit; color: inherit; cursor: pointer; }
+.cal-kg span { flex: 1; } .cal-kg b { color: var(--org); font-size: 20px; }
+.paso-discos { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 0 6px; border-top: 1px solid var(--borde, #222228); }
+.paso-discos b { display: block; font-size: 15px; }
+.paso-discos small { color: var(--mut); font-size: 14px; }
+.barra-discos { display: flex; align-items: center; gap: 3px; min-height: 86px; padding-left: 10px; border-left: 6px solid #9a9aa3; }
+.disco { display: flex; align-items: center; justify-content: center; width: 26px; border-radius: 5px; background: #3a3a44; color: #fff; font-style: normal; font-size: 10px; font-weight: 700; writing-mode: vertical-rl; transform: rotate(180deg); }
+.disco.d25 { background: #c0392b; } .disco.d20 { background: #2563eb; } .disco.d15 { background: #ca8a04; } .disco.d10 { background: #16a34a; }
+.disco.d5 { background: #e5e5e5; color: #111; } .disco.d2_5 { background: #333; } .disco.d1_25 { background: #777; }
+.musculos { display: flex; flex-direction: column; gap: 10px; margin-top: 6px; }
+.musculo { display: grid; grid-template-columns: 78px 1fr 64px; align-items: center; gap: 10px; font-size: 14px; }
+.musculo .pista { position: relative; height: 12px; border-radius: 6px; background: var(--card2); overflow: hidden; }
+.musculo .pista i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 6px; background: var(--org); }
+.musculo .pista .zona { position: absolute; top: 0; bottom: 0; background: rgba(61,220,151,.18); border-left: 1px dashed var(--grn); border-right: 1px dashed var(--grn); }
+.musculo b { text-align: right; font-variant-numeric: tabular-nums; }
+
 </style>
 </head>
 <body>
@@ -1793,6 +1811,8 @@ window.FOTOS_EJ = ["ab-wheel", "aperturas-polea", "battle-rope", "burpees", "cam
     volEntreno: { kcal: 2580, p: 150, c: 280, g: 95 },
     volDescanso: { kcal: 2310, p: 150, c: 180, g: 110 },
     calistenia: { empuje: 1, traccion: 1, core: 1 },
+    // v2.5 · barra y discos
+    barraOlimpica: 20, barraEz: 10, discosDisp: [25, 20, 15, 10, 5, 2.5, 1.25],
     ultimaCopia: null
   };
   A.ajustes = Object.assign({}, A.AJUSTES_DEF);
@@ -2019,6 +2039,59 @@ window.FOTOS_EJ = ["ab-wheel", "aperturas-polea", "battle-rope", "burpees", "cam
   A.conLastre = function (e) { return e.material === 'Barra fija' || e.material === 'Paralelas'; };
   A.usaPeso = function (e, item) { return !(item && item.u === 'min') && (SIN_PESO.indexOf(e.material) === -1 || A.conLastre(e)); };
   A.incremento = function (e) { return e.material === 'Mancuernas' || e.material === 'Kettlebell' ? A.ajustes.incMancuerna : (A.conLastre(e) ? 2.5 : A.ajustes.incBarra); };
+
+  /* ───────── Barra, discos y calentamiento (v2.5) ───────── */
+  const BARRA_EZ = ['curl-barra-ez', 'curl-predicador', 'press-frances'];
+  // Peso de la barra vacía, o null si el ejercicio no va con barra cargada con discos
+  A.pesoBarra = function (e) {
+    if (!e || e.material !== 'Barra') return null;
+    if (e.id === 'remo-t') return 0;                       // barra anclada: solo cuentan los discos
+    return BARRA_EZ.indexOf(e.id) !== -1 ? A.ajustes.barraEz : A.ajustes.barraOlimpica;
+  };
+  // Discos por lado para un peso total
+  A.discos = function (total, barra) {
+    const disp = (A.ajustes.discosDisp || [25, 20, 15, 10, 5, 2.5, 1.25]).slice().sort(function (a, b) { return b - a; });
+    const unLado = barra === 0;
+    let resto = Math.round(((total - barra) / (unLado ? 1 : 2)) * 100) / 100;
+    const lado = [];
+    if (resto < 0) return { lado: lado, resto: resto, barra: barra, unLado: unLado };
+    disp.forEach(function (d) { while (resto >= d - 0.001) { lado.push(d); resto = Math.round((resto - d) * 100) / 100; } });
+    return { lado: lado, resto: resto, barra: barra, unLado: unLado };
+  };
+  A.numDisco = function (d) { return String(Math.round(d * 100) / 100).replace('.', ','); };
+  A.textoDiscos = function (e, kg) {
+    const b = A.pesoBarra(e);
+    if (b == null || !kg) return '';
+    if (kg < b) return 'Menos que la barra vacía (' + A.num(b) + ' kg)';
+    const r = A.discos(kg, b);
+    const txt = r.lado.length ? r.lado.map(A.numDisco).join(' + ') : 'sin discos';
+    return (r.unLado ? 'En el extremo: ' : 'Por lado: ') + txt + (r.unLado ? '' : ' · barra ' + A.num(b)) + (r.resto > 0 ? ' · faltan ' + A.num(r.resto * (r.unLado ? 1 : 2)) + ' kg' : '');
+  };
+  // Series de aproximación con kilos reales a partir del peso de trabajo
+  A.calentamientoKg = function (e, kg) {
+    const out = [];
+    if (!e || !kg || kg < 20) return out;
+    const inc = A.incremento(e), b = A.pesoBarra(e);
+    if (b && kg >= b + 20) out.push({ kg: b, reps: 10 });
+    [[0.5, 8], [0.7, 4], [0.85, 2]].forEach(function (x) {
+      const w = A.redondear(kg * x[0], inc);
+      if (w > (b || 0) && w < kg && !out.some(function (o) { return o.kg === w; })) out.push({ kg: w, reps: x[1] });
+    });
+    return out;
+  };
+
+  /* Series hechas por grupo muscular en un periodo (solo trabajo de fuerza, sin cardio) */
+  A.seriesPorGrupo = function (sesiones, desde, hasta) {
+    const g = {};
+    sesiones.forEach(function (s) {
+      if (!s.fin || s.fin < desde || s.fin >= hasta) return;
+      (s.ejercicios || []).forEach(function (x) {
+        const e = A.ej(x.ej); if (!e || e.grupo === 'Cardio') return;
+        g[e.grupo] = (g[e.grupo] || 0) + (x.series || []).length;
+      });
+    });
+    return g;
+  };
 
   /* ───────── Rangos ───────── */
   A.rango = function (r) {
@@ -2784,6 +2857,24 @@ window.FOTOS_EJ = ["ab-wheel", "aperturas-polea", "battle-rope", "burpees", "cam
     if (document.visibilityState === 'visible' && S) { A.mantenerPantalla(true); tic(); if (S.temp) ticTemp(); }
   }
 
+  /* ───────── Discos y calentamiento (v2.5) ───────── */
+  function pintarDiscos(r) {
+    if (!r || !r.lado.length) return '<span class="mut">Solo la barra</span>';
+    return r.lado.map(function (d) { return '<i class="disco d' + String(d).replace('.', '_') + '" style="height:' + Math.round(26 + Math.min(25, d) * 2.4) + 'px">' + A.numDisco(d) + '</i>'; }).join('');
+  }
+  function hojaDiscos(ej, pasos, esCal) {
+    const b = A.pesoBarra(ej);
+    A.hoja(esCal ? 'Calentamiento · ' + ej.nombre : 'Discos · ' + ej.nombre,
+      (esCal ? '<p class="texto" style="font-size:14px">Series de aproximación sin cansarte: descansa 60–90 s entre ellas. No cuentan como series de trabajo.</p>' : '') +
+      pasos.map(function (p) {
+        const r = b != null && p.kg >= b ? A.discos(p.kg, b) : null;
+        return '<div class="paso-discos"><div><b>' + esc(p.eti) + '</b><small>' + A.num(p.kg) + ' kg' + (p.reps ? ' × ' + p.reps : '') + '</small></div>' +
+          (b != null ? '<div class="barra-discos">' + pintarDiscos(r) + '</div>' : '') + '</div>' +
+          (r ? '<div class="sub" style="margin:0 0 10px">' + esc(A.textoDiscos(ej, p.kg)) + '</div>' : '');
+      }).join('') +
+      (b != null ? '<p class="ayuda">Barra de ' + A.num(b) + ' kg. Puedes cambiar el peso de la barra y los discos de tu gimnasio en Ajustes.</p>' : ''));
+  }
+
   /* ───────── Cronómetro y descanso ───────── */
   function tic() {
     if (!S) return;
@@ -2869,9 +2960,15 @@ window.FOTOS_EJ = ["ab-wheel", "aperturas-polea", "battle-rope", "burpees", "cam
 
   /* ───────── Fases ───────── */
   function vistaChecklist(clave, titulo, sub, boton) {
+    let extra = '';
+    if (clave === 'calentamiento') {
+      const pb = S.ejercicios.find(function (x) { return x.rol === 'P' && x.series[0] && x.series[0].kg; });
+      const pe = pb && A.ej(pb.ej), ck = pe ? A.calentamientoKg(pe, pb.series[0].kg) : [];
+      if (ck.length) extra = '<div class="nota-prog" style="margin-top:12px">Aproximación en <b>' + esc(pb.nombre) + '</b> (trabajo a ' + A.num(pb.series[0].kg) + ' kg): ' + ck.map(function (c) { return A.num(c.kg) + ' × ' + c.reps; }).join(' · ') + '</div>';
+    }
     $v().innerHTML = cabecera(S.nombre) + barraFases() +
       '<h1 class="h1" style="margin-top:18px">' + titulo + '</h1><div class="sub">' + sub + '</div>' +
-      checklist(S[clave]) +
+      checklist(S[clave]) + extra +
       '<button class="btn grande prim" id="seguir" style="margin-top:16px">' + boton + '</button>' +
       (clave === 'calma' ? '<button class="btn" id="volver-series" style="width:100%;margin-top:8px">Volver a las series</button>' : '');
     $v().querySelectorAll('[data-ck]').forEach(function (b) {
@@ -2913,12 +3010,15 @@ window.FOTOS_EJ = ["ab-wheel", "aperturas-polea", "battle-rope", "burpees", "cam
     const sigEx = sigIdx != null ? S.ejercicios[sigIdx] : null;
     const circ = ex.circ ? S.ejercicios.filter(function (x) { return x.circ === ex.circ; }) : null;
     const ronda = ex.series.filter(function (s) { return s.hecho; }).length + (todas ? 0 : 1);
+    // Calentamiento con kilos reales en los básicos, antes de la primera serie
+    const calKg = ex.rol === 'P' && lblPeso && !ex.series.some(function (x) { return x.hecho; }) ? A.calentamientoKg(ej, ex.series[0] && ex.series[0].kg) : [];
 
     $v().innerHTML = cabecera(S.nombre + ' · ' + (S.actual + 1) + '/' + S.ejercicios.length) + barraFases() +
       '<div class="ej-cab"><img src="' + A.iconoEj(ej) + '" alt=""><div style="flex:1;min-width:0">' +
       (circ ? '<div class="prog">CIRCUITO ' + esc(ex.circ) + ' · RONDA ' + Math.min(ronda, ex.s) + '/' + ex.s + '</div>' : '') +
       '<h1>' + esc(ex.nombre) + '</h1><div class="obj">' + esc(A.textoObjetivo(ex)) + (ex.opcional ? ' · opcional' : '') + '</div></div></div>' +
       (ex.nota ? '<div class="nota-prog">' + esc(ex.nota) + '</div>' : '') +
+      (calKg.length ? '<button class="nota-prog cal-kg" id="ver-cal"><span>Calentamiento: ' + calKg.map(function (c) { return A.num(c.kg) + '×' + c.reps; }).join(' · ') + '</span><b>›</b></button>' : '') +
       (circ && S.actual === S.ejercicios.indexOf(circ[0]) && ronda === 1 ? '<div class="nota-prog">Circuito: haz una serie de cada ejercicio seguido y descansa al final de la ronda. La app pasa sola al siguiente.</div>' : '') +
       '<div class="dos-btn"><button class="btn" id="cambiar">' + ICO.cambiar + 'Cambiar</button>' +
       '<a class="btn" href="#/ejercicio/' + encodeURIComponent(ex.ej) + '?desde=entreno">' + ICO.info + 'Técnica</a></div>' +
@@ -2936,6 +3036,7 @@ window.FOTOS_EJ = ["ab-wheel", "aperturas-polea", "battle-rope", "burpees", "cam
       '<div class="steppers" style="grid-template-columns:' + (lblPeso ? '1fr 1fr' : '1fr') + '">' +
       (lblPeso ? '<div class="stepper"><button id="kg-" aria-label="Menos peso">−</button><div class="val"><input id="kg" inputmode="decimal" aria-label="Peso" value="' + (sel.kg ? A.num(sel.kg) : (A.conLastre(ej) ? '0' : '')) + '" placeholder="0"><small>' + (A.conLastre(ej) ? 'lastre kg' : 'kg') + '</small></div><button id="kg+" aria-label="Más peso">+</button></div>' : '') +
       '<div class="stepper"><button id="r-" aria-label="Menos">−</button><div class="val"><input id="reps" inputmode="numeric" aria-label="' + unidad + '" value="' + (sel.reps || '') + '"><small>' + (ex.u ? A.unidad(ex.u) : 'reps') + '</small></div><button id="r+" aria-label="Más">+</button></div></div>' +
+      (lblPeso && A.pesoBarra(ej) != null ? '<button class="discos-linea" id="discos" aria-label="Ver discos">' + esc(A.textoDiscos(ej, sel.kg)) + '</button>' : '') +
       (todas
         ? '<button class="btn grande prim btn-serie" id="sig-ej">' + (sigEx ? 'SIGUIENTE EJERCICIO →' : 'IR A VUELTA A LA CALMA →') + '</button>'
         : (tipoTiempo(ex)
@@ -2950,7 +3051,14 @@ window.FOTOS_EJ = ["ab-wheel", "aperturas-polea", "battle-rope", "burpees", "cam
 
     const inc = A.incremento(ej);
     function leerNum(v) { const n = parseFloat(String(v).replace(',', '.')); return isNaN(n) ? 0 : n; }
-    function setKg(v) { sel.kg = Math.max(0, Math.round(v * 100) / 100); document.getElementById('kg').value = sel.kg ? A.num(sel.kg) : '0'; pintarFilaSel(); guardar(); }
+    function setKg(v) {
+      sel.kg = Math.max(0, Math.round(v * 100) / 100); document.getElementById('kg').value = sel.kg ? A.num(sel.kg) : '0'; pintarFilaSel(); guardar();
+      const dl = document.getElementById('discos'); if (dl) dl.textContent = A.textoDiscos(ej, sel.kg);
+    }
+    const bd = document.getElementById('discos');
+    if (bd) bd.onclick = function () { hojaDiscos(ej, [{ kg: sel.kg, reps: sel.reps, eti: 'Serie ' + (ex.sel + 1) }]); };
+    const bc = document.getElementById('ver-cal');
+    if (bc) bc.onclick = function () { hojaDiscos(ej, calKg.map(function (c, i) { return { kg: c.kg, reps: c.reps, eti: 'Aproximación ' + (i + 1) }; }).concat([{ kg: ex.series[0].kg, reps: ex.series[0].reps, eti: 'Serie de trabajo' }]), true); };
     function setReps(v) { sel.reps = Math.max(0, Math.round(v)); document.getElementById('reps').value = sel.reps; pintarFilaSel(); guardar(); }
     function pintarFilaSel() {
       const fila = $v().querySelector('.serie[data-sel="' + ex.sel + '"]');
@@ -3824,10 +3932,21 @@ window.FOTOS_EJ = ["ab-wheel", "aperturas-polea", "battle-rope", "burpees", "cam
     });
     const ids = Object.keys(mejores).sort(function (a, b) { return A.ej(a).nombre.localeCompare(A.ej(b).nombre, 'es'); });
     if (!ids.length) return '<div class="card pronto" style="margin-top:12px"><p>Cuando termines tu primer entreno verás aquí tus récords y la evolución de cada ejercicio.</p></div>';
+    // Series por grupo muscular: últimos 7 días frente a los 7 anteriores
+    const ahora = Date.now(), DIA = 86400000;
+    const esta = A.seriesPorGrupo(ses, ahora - 7 * DIA, ahora + 1), antes = A.seriesPorGrupo(ses, ahora - 14 * DIA, ahora - 7 * DIA);
+    const ZONAS = { Pecho: [10, 20], Espalda: [10, 20], Pierna: [10, 20], Hombro: [8, 16], Brazos: [6, 14], Core: [6, 12] };
+    const tope = 24;
+    const musculos = '<div class="card" style="margin-top:12px"><p class="etiqueta org">Series por músculo · últimos 7 días</p><div class="musculos">' +
+      Object.keys(ZONAS).map(function (k) {
+        const n = esta[k] || 0, z = ZONAS[k], dif = n - (antes[k] || 0);
+        return '<div class="musculo"><span>' + esc(k) + '</span><span class="pista"><span class="zona" style="left:' + (z[0] / tope * 100) + '%;width:' + ((z[1] - z[0]) / tope * 100) + '%"></span><i style="width:' + Math.min(100, n / tope * 100) + '%"></i></span>' +
+          '<b>' + n + (dif ? ' <small style="color:var(--mut);font-weight:500">' + (dif > 0 ? '+' : '') + dif + '</small>' : '') + '</b></div>';
+      }).join('') + '</div><p class="ayuda" style="margin-top:10px">La franja verde es una referencia orientativa de series semanales para progresar. Entre paréntesis, la diferencia con la semana anterior.</p></div>';
     const sel = ejSel && serie[ejSel] ? ejSel : (ids.indexOf('press-banca-plano') !== -1 ? 'press-banca-plano' : ids[0]);
     const pts = serie[sel].slice(-16);
     const conPeso = pts.some(function (p) { return p.kg; });
-    return '<div class="card" style="margin-top:12px"><select class="sel" id="sel-ej" aria-label="Ejercicio">' +
+    return musculos + '<div class="card" style="margin-top:12px"><select class="sel" id="sel-ej" aria-label="Ejercicio">' +
       ids.map(function (id) { return '<option value="' + esc(id) + '"' + (id === sel ? ' selected' : '') + '>' + esc(A.ej(id).nombre) + '</option>'; }).join('') + '</select>' +
       '<div class="sub" style="margin:10px 0 4px">' + (conPeso ? '1RM estimado por sesión (kg) · orientativo' : 'Mejores repeticiones por sesión') + '</div>' +
       (pts.length > 1 ? A.grafica(pts, { color: 'var(--org)', titulo: 'Evolución' }) : '<p class="texto">Necesitas al menos dos sesiones de este ejercicio.</p>') + '</div>' +
@@ -3945,7 +4064,10 @@ window.FOTOS_EJ = ["ab-wheel", "aperturas-polea", "battle-rope", "burpees", "cam
       '<div class="ajuste"><div class="txt"><b>Sonidos del entreno</b><small>Fin del descanso, cuenta atrás y temporizadores. Suena con la app abierta, por encima de tu música. Sube el volumen del iPhone.</small></div>' + interruptor('a-sonido', a.sonido, 'Sonido') + '</div>' +
       '<div class="ajuste"><div class="txt"><b>Mantener la pantalla encendida</b><small>' + (A.pantallaDisponible() ? 'Durante el entreno' : 'Tu versión de iOS no lo permite: sube el bloqueo automático a 5 min en Ajustes del iPhone') + '</small></div>' + interruptor('a-pantalla', a.pantalla, 'Pantalla encendida') + '</div>' +
       '<div class="ajuste"><div class="txt"><b>Subida de peso · barra y máquinas</b><small>kg</small></div>' + num('a-incb', a.incBarra, 0.5) + '</div>' +
-      '<div class="ajuste"><div class="txt"><b>Subida de peso · mancuernas</b><small>kg</small></div>' + num('a-incm', a.incMancuerna, 0.5) + '</div></div>' +
+      '<div class="ajuste"><div class="txt"><b>Subida de peso · mancuernas</b><small>kg</small></div>' + num('a-incm', a.incMancuerna, 0.5) + '</div>' +
+      '<div class="ajuste"><div class="txt"><b>Barra olímpica</b><small>kg · para la calculadora de discos</small></div>' + num('a-barra', a.barraOlimpica, 0.5) + '</div>' +
+      '<div class="ajuste"><div class="txt"><b>Barra EZ</b><small>kg</small></div>' + num('a-barraez', a.barraEz, 0.5) + '</div>' +
+      '<div class="ajuste"><div class="txt"><b>Discos de tu gimnasio</b><small>kg, separados por comas</small></div><input type="text" id="a-discos" inputmode="decimal" value="' + esc((a.discosDisp || []).map(A.numDisco).join(', ')) + '" style="max-width:160px"></div></div>' +
       '<button class="btn" id="probar" style="width:100%;margin-top:8px">Probar el sonido</button><div class="sub" id="estado-audio" role="status" style="text-align:center"></div>' +
 
       '<p class="etiqueta org" style="margin-top:18px">Copia de seguridad</p><div class="card" style="display:flex;flex-direction:column;gap:10px">' +
@@ -3965,6 +4087,12 @@ window.FOTOS_EJ = ["ab-wheel", "aperturas-polea", "battle-rope", "burpees", "cam
     enlazarNum('a-obj', function (v) { a.pesoObjetivo = v; });
     enlazarNum('a-incb', function (v) { a.incBarra = Math.max(0.5, v); });
     enlazarNum('a-incm', function (v) { a.incMancuerna = Math.max(0.5, v); });
+    enlazarNum('a-barra', function (v) { a.barraOlimpica = Math.max(0, v); });
+    enlazarNum('a-barraez', function (v) { a.barraEz = Math.max(0, v); });
+    document.getElementById('a-discos').onchange = function (e) {
+      const l = String(e.target.value).split(/[;\s]+|,(?=\s)|,(?!\d)/).map(function (x) { return parseFloat(x.replace(',', '.')); }).filter(function (x) { return x > 0; });
+      if (l.length) A.guardarAjustes({ discosDisp: l }); else A.toast('Escribe los discos así: 25, 20, 15, 10, 5, 2.5, 1.25');
+    };
     ['kcal', 'p', 'c', 'g'].forEach(function (k) {
       enlazarNum('oe-' + k, function (v) { a[kE] = Object.assign({}, a[kE]); a[kE][k] = Math.round(v); });
       enlazarNum('od-' + k, function (v) { a[kD] = Object.assign({}, a[kD]); a[kD][k] = Math.round(v); });
@@ -4060,7 +4188,7 @@ window.FOTOS_EJ = ["ab-wheel", "aperturas-polea", "battle-rope", "burpees", "cam
 (function () {
   'use strict';
   const A = window.A;
-  A.VERSION = '2.4.0';
+  A.VERSION = '2.5.0';
 
   const $vista = document.getElementById('view');
   const $tabbar = document.getElementById('tabbar');
