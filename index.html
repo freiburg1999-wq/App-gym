@@ -454,6 +454,9 @@ body.con-fondo #view { padding-top: calc(var(--top) + 76px); }
 .musculo .pista .zona { position: absolute; top: 0; bottom: 0; background: rgba(61,220,151,.18); border-left: 1px dashed var(--grn); border-right: 1px dashed var(--grn); }
 .musculo b { text-align: right; font-variant-numeric: tabular-nums; }
 
+/* v2.7 · botón de música */
+.ent-cab .btn-musica { color: var(--org); flex: none; }
+
 </style>
 </head>
 <body>
@@ -1772,6 +1775,7 @@ window.FOTOS_EJ = ["ab-wheel", "aperturas-polea", "battle-rope", "burpees", "cam
     arriba: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg>',
     abajo: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>',
     papelera: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg>',
+    musica: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg>',
     lista: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>'
   };
 
@@ -1813,6 +1817,8 @@ window.FOTOS_EJ = ["ab-wheel", "aperturas-polea", "battle-rope", "burpees", "cam
     calistenia: { empuje: 1, traccion: 1, core: 1 },
     // v2.5 · barra y discos
     pesosPartida: {},
+    // v2.7 · botón de música: abre un atajo de la app Atajos (por defecto «LOS40»)
+    musica: true, atajoMusica: 'LOS40',
     barraOlimpica: 20, barraEz: 10, discosDisp: [25, 20, 15, 10, 5, 2.5, 1.25],
     ultimaCopia: null
   };
@@ -1959,6 +1965,14 @@ window.FOTOS_EJ = ["ab-wheel", "aperturas-polea", "battle-rope", "burpees", "cam
       const pr = el.play(); if (pr && pr.catch) pr.catch(function () { /* bloqueado */ });
       return 'elemento';
     } catch (e) { return ''; }
+  };
+
+  /* ───────── Música: abre un atajo de la app Atajos del iPhone ─────────
+     Una app web no puede controlar otras apps; el atajo abre la app de radio o música
+     y, al volver, App Gym sigue donde estaba (el entreno queda guardado). */
+  A.abrirMusica = function () {
+    const n = (A.ajustes.atajoMusica || 'LOS40').trim();
+    location.href = 'shortcuts://run-shortcut?name=' + encodeURIComponent(n);
   };
 
   /* ───────── Pantalla encendida durante el entreno ───────── */
@@ -2983,6 +2997,7 @@ window.FOTOS_EJ = ["ab-wheel", "aperturas-polea", "battle-rope", "burpees", "cam
   function cabecera(titulo) {
     return '<div class="ent-cab"><a class="icono-btn" href="#/hoy" aria-label="Salir (el entreno queda guardado)">' + ICO.cerrar + '</a>' +
       '<div class="centro"><b>' + esc(titulo) + '</b><span>' + ICO.reloj + '<span id="crono">0:00</span></span></div>' +
+      (A.ajustes.musica ? '<button class="icono-btn btn-musica" aria-label="Abrir música (' + esc(A.ajustes.atajoMusica || 'LOS40') + ')">' + ICO.musica + '</button>' : '') +
       (S.fase === 'principal' ? '<button class="btn pild" id="terminar" style="color:var(--org)">Terminar</button>' : '<span style="width:44px"></span>') + '</div>';
   }
   function barraFases() {
@@ -3465,6 +3480,10 @@ window.FOTOS_EJ = ["ab-wheel", "aperturas-polea", "battle-rope", "burpees", "cam
     tic();
     window.scrollTo(0, 0);
   }
+
+  document.addEventListener('click', function (ev) {
+    if (ev.target.closest && ev.target.closest('.btn-musica')) A.abrirMusica();
+  });
 
   A.vistas.entreno = async function () {
     const tk = A.tick();
@@ -4134,11 +4153,18 @@ window.FOTOS_EJ = ["ab-wheel", "aperturas-polea", "battle-rope", "burpees", "cam
       '<p class="etiqueta org" style="margin-top:18px">Entreno</p><div class="card" style="padding-top:0;padding-bottom:0">' +
       '<div class="ajuste"><div class="txt"><b>Sonidos del entreno</b><small>Fin del descanso, cuenta atrás y temporizadores. Suena con la app abierta, por encima de tu música. Sube el volumen del iPhone.</small></div>' + interruptor('a-sonido', a.sonido, 'Sonido') + '</div>' +
       '<div class="ajuste"><div class="txt"><b>Mantener la pantalla encendida</b><small>' + (A.pantallaDisponible() ? 'Durante el entreno' : 'Tu versión de iOS no lo permite: sube el bloqueo automático a 5 min en Ajustes del iPhone') + '</small></div>' + interruptor('a-pantalla', a.pantalla, 'Pantalla encendida') + '</div>' +
+      '<div class="ajuste"><div class="txt"><b>Botón de música en el entreno</b><small>Abre un atajo de la app Atajos (ver pasos abajo)</small></div>' + interruptor('a-musica', a.musica, 'Botón de música') + '</div>' +
+      '<div class="ajuste"><div class="txt"><b>Nombre del atajo</b><small>Igual que en la app Atajos</small></div><input type="text" id="a-atajo" value="' + esc(a.atajoMusica || 'LOS40') + '" maxlength="40" style="max-width:150px"></div>' +
       '<div class="ajuste"><div class="txt"><b>Subida de peso · barra y máquinas</b><small>kg</small></div>' + num('a-incb', a.incBarra, 0.5) + '</div>' +
       '<div class="ajuste"><div class="txt"><b>Subida de peso · mancuernas</b><small>kg</small></div>' + num('a-incm', a.incMancuerna, 0.5) + '</div>' +
       '<div class="ajuste"><div class="txt"><b>Barra olímpica</b><small>kg · para la calculadora de discos</small></div>' + num('a-barra', a.barraOlimpica, 0.5) + '</div>' +
       '<div class="ajuste"><div class="txt"><b>Barra EZ</b><small>kg</small></div>' + num('a-barraez', a.barraEz, 0.5) + '</div>' +
       '<div class="ajuste"><div class="txt"><b>Discos de tu gimnasio</b><small>kg, separados por comas</small></div><input type="text" id="a-discos" inputmode="decimal" value="' + esc((a.discosDisp || []).map(A.numDisco).join(', ')) + '" style="max-width:160px"></div></div>' +
+      '<details class="card" style="margin-top:8px"><summary style="font-weight:600;cursor:pointer">Cómo crear el atajo de música (1 minuto)</summary><ol class="claves" style="margin-top:10px">' +
+      '<li>Abre la app <b>Atajos</b> del iPhone y toca <b>+</b>.</li><li>Toca <b>Añadir acción</b>, busca <b>Abrir app</b> y elige <b>LOS40</b> (o la app de música que quieras).</li>' +
+      '<li>Arriba, cambia el nombre del atajo a <b>' + esc(a.atajoMusica || 'LOS40') + '</b> (exactamente igual que en el campo de arriba) y toca OK.</li>' +
+      '<li>En el entreno, toca la nota musical: se abre la radio. Vuelve a App Gym deslizando o desde la pantalla de inicio; el entreno sigue donde estaba.</li></ol>' +
+      '<button class="btn gris" id="probar-musica" style="width:100%;margin-top:8px">' + ICO.musica + 'Probar el atajo</button></details>' +
       '<button class="btn" id="probar" style="width:100%;margin-top:8px">Probar el sonido</button><div class="sub" id="estado-audio" role="status" style="text-align:center"></div>' +
 
       '<p class="etiqueta org" style="margin-top:18px">Copia de seguridad</p><div class="card" style="display:flex;flex-direction:column;gap:10px">' +
@@ -4158,6 +4184,8 @@ window.FOTOS_EJ = ["ab-wheel", "aperturas-polea", "battle-rope", "burpees", "cam
     enlazarNum('a-obj', function (v) { a.pesoObjetivo = v; });
     enlazarNum('a-incb', function (v) { a.incBarra = Math.max(0.5, v); });
     enlazarNum('a-incm', function (v) { a.incMancuerna = Math.max(0.5, v); });
+    document.getElementById('a-atajo').onchange = function (e) { A.guardarAjustes({ atajoMusica: e.target.value.trim() || 'LOS40' }); };
+    document.getElementById('probar-musica').onclick = function () { A.abrirMusica(); };
     enlazarNum('a-barra', function (v) { a.barraOlimpica = Math.max(0, v); });
     enlazarNum('a-barraez', function (v) { a.barraEz = Math.max(0, v); });
     document.getElementById('a-discos').onchange = function (e) {
@@ -4179,6 +4207,7 @@ window.FOTOS_EJ = ["ab-wheel", "aperturas-polea", "battle-rope", "burpees", "cam
         b.setAttribute('aria-checked', on);
         if (b.id === 'a-sonido') A.guardarAjustes({ sonido: on });
         if (b.id === 'a-pantalla') A.guardarAjustes({ pantalla: on });
+        if (b.id === 'a-musica') A.guardarAjustes({ musica: on });
       };
     });
     document.getElementById('probar').onclick = function () {
@@ -4259,7 +4288,7 @@ window.FOTOS_EJ = ["ab-wheel", "aperturas-polea", "battle-rope", "burpees", "cam
 (function () {
   'use strict';
   const A = window.A;
-  A.VERSION = '2.6.0';
+  A.VERSION = '2.7.0';
 
   const $vista = document.getElementById('view');
   const $tabbar = document.getElementById('tabbar');
