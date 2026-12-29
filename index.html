@@ -2933,7 +2933,7 @@ window.FOTOS_EJ = {
   let relojT = null;       // intervalo del temporizador de series por tiempo
   let ultimoAviso = '';
 
-  function guardar() { return A.guardarSesionActiva(S); }
+  function guardar() { if (S) S.ultima = Date.now(); return A.guardarSesionActiva(S); }
   function limpiar() {
     // Si sales del entreno con un descanso o una serie por tiempo en marcha, sigue contando en toda la app
     if (S && (S.temp || (S.descansoFin && S.descansoFin > Date.now()))) fondoIniciar(S);
@@ -3318,17 +3318,63 @@ window.FOTOS_EJ = {
         '<img src="' + A.iconoEj(A.ej(e.ej)) + '" alt=""><span class="txt"><span class="nom">' + esc(e.nombre) + (i === S.actual ? '<span class="badge">Ahora</span>' : '') + '</span>' +
         '<span class="meta">' + (e.circ ? 'Circuito ' + esc(e.circ) + ' · ' : '') + h + '/' + e.series.length + ' series' + (e.opcional ? ' · opcional' : '') + '</span></span>' +
         (h === e.series.length ? '<span class="prog">HECHO</span>' : '') + '</button>';
-    }).join('') + '</div>', function (hoja, cerrar) {
+    }).join('') + '</div><button class="btn" id="h-anadir" style="width:100%;margin-top:12px">' + '+ Añadir ejercicio</button>', function (hoja, cerrar) {
       hoja.addEventListener('click', function (ev) {
+        if (ev.target.closest('#h-anadir')) { cerrar(); anadirEjercicio(); return; }
         const b = ev.target.closest('[data-i]');
         if (b) { S.actual = Number(b.dataset.i); guardar(); cerrar(); pintar(); }
       });
     });
   }
 
+  // Añade un ejercicio extra justo después del actual
+  async function anadirEjercicio() {
+    const id = await A.elegirEjercicio('Añadir ejercicio', []);
+    if (!id) return;
+    const e = A.ej(id);
+    const iso = e.tipo === 'Isométrico', cardio = e.grupo === 'Cardio';
+    const base = { ej: id, s: cardio ? 1 : 3, r: cardio ? '10–15' : iso ? '20–40' : '8–12', u: cardio ? 'min' : iso ? 'seg' : '', d: cardio ? 0 : iso ? 45 : 90 };
+    const hist = await A.sesiones();
+    const sg = A.sugerencia(hist, base, S.descarga);
+    const nx = { ej: id, clave: '', ejOriginal: id, nombre: e.nombre, s: base.s, r: base.r, u: base.u, rir: 2, d: base.d, lado: false, circ: '', opcional: false,
+      nota: sg.nota, cal: '', nivel: 0, rol: 'E', series: sg.series, sel: 0,
+      anterior: sg.prev ? sg.prev.series.map(function (x) { return { kg: x.kg, reps: x.reps }; }) : [] };
+    S.ejercicios.splice(S.actual + 1, 0, nx);
+    S.actual += 1;
+    await guardar(); pintar();
+    A.toast('Añadido: ' + e.nombre);
+  }
+
   async function cambiarEjercicio() {
     const ex = S.ejercicios[S.actual];
-    if (ex.series.some(function (s) { return s.hecho; })) { A.toast('Ya has hecho series de este ejercicio: añade el nuevo desde la lista o termina este.'); return; }
+    const hechas = ex.series.filter(function (s) { return s.hecho; }).length;
+    if (hechas) {
+      if (hechas >= ex.series.length) { A.toast('Este ejercicio ya está terminado. Para hacer otro, usa ☰ → Añadir ejercicio.'); return; }
+      const ok = await new Promise(function (res) {
+        A.hoja('Cambiar lo que falta', '<p class="texto">Ya has hecho <b>' + hechas + ' de ' + ex.series.length + '</b> series de ' + esc(ex.nombre) + '. Esas se quedan guardadas y las <b>' + (ex.series.length - hechas) + '</b> que faltan las haces con otro ejercicio.</p>' +
+          '<button class="btn grande prim" data-r="si" style="margin-top:12px">ELEGIR EL EJERCICIO NUEVO</button><button class="btn" data-r="no" style="width:100%;margin-top:8px">Cancelar</button>', function (hoja, cerrar) {
+          hoja.addEventListener('click', function (ev) { const b = ev.target.closest('[data-r]'); if (!b) return; cerrar(); res(b.dataset.r === 'si'); });
+        });
+      });
+      if (!ok) return;
+      const o = A.ej(ex.ejOriginal || ex.ej);
+      const hoyIds = S.ejercicios.map(function (x) { return x.ej; });
+      const prefs = (o.alternativas || []).concat(A.ej(ex.ej).alternativas || []).filter(function (id, i, arr) { return id !== ex.ej && arr.indexOf(id) === i && hoyIds.indexOf(id) === -1; });
+      const nuevoEj = await A.elegirEjercicio('Series que faltan de ' + ex.nombre, prefs);
+      if (!nuevoEj || nuevoEj === ex.ej) return;
+      const resto = ex.series.length - hechas;
+      const hist = await A.sesiones();
+      const sg = A.sugerencia(hist, { ej: nuevoEj, s: resto, r: ex.r, u: ex.u }, S.descarga);
+      const nx = JSON.parse(JSON.stringify(ex));
+      Object.assign(nx, { ej: nuevoEj, ejOriginal: nuevoEj, clave: '', cal: '', nombre: A.ej(nuevoEj).nombre, s: resto, series: sg.series.slice(0, resto), nota: sg.nota, sel: 0,
+        anterior: sg.prev ? sg.prev.series.map(function (x) { return { kg: x.kg, reps: x.reps }; }) : [] });
+      ex.series = ex.series.filter(function (x) { return x.hecho; }); ex.s = ex.series.length; ex.sel = 0;
+      S.ejercicios.splice(S.actual + 1, 0, nx);
+      S.actual += 1;
+      await guardar(); pintar();
+      A.toast('Sigues con ' + nx.nombre + ' · ' + resto + (resto === 1 ? ' serie' : ' series'));
+      return;
+    }
     const orig = A.ej(ex.ejOriginal || ex.ej);
     const hoy = S.ejercicios.map(function (x) { return x.ej; });
     const pref = [ex.ejOriginal].concat(orig.alternativas || [], A.ej(ex.ej).alternativas || []).filter(function (id, i, arr) { return id && id !== ex.ej && arr.indexOf(id) === i && (id === ex.ejOriginal || hoy.indexOf(id) === -1); });
@@ -3582,6 +3628,19 @@ window.FOTOS_EJ = {
     valoracion = 3;
     pintar();
     arrancarReloj();
+    // Si retomas un entreno parado desde hace más de 3 h, ofrece contar el tiempo desde ahora
+    const parado = Date.now() - (S.ultima || S.inicio);
+    if (parado > 3 * 3600000 && !S.avisoHoras) {
+      S.avisoHoras = true; guardar();
+      A.hoja('Entreno de hace ' + Math.round(parado / 3600000) + ' h', '<p class="texto">Este entreno se empezó hace mucho. Si cuentas el tiempo desde ahora, la duración se guardará bien.</p>' +
+        '<button class="btn grande prim" data-r="ahora" style="margin-top:12px">CONTAR DESDE AHORA</button><button class="btn" data-r="no" style="width:100%;margin-top:8px">Dejarlo como está</button>', function (hoja, cerrar) {
+        hoja.addEventListener('click', function (ev) {
+          const b = ev.target.closest('[data-r]'); if (!b) return;
+          if (b.dataset.r === 'ahora') { S.inicio = Date.now(); guardar(); A.toast('Cronómetro a cero'); }
+          cerrar();
+        });
+      });
+    }
     return limpiar;   // el router la llama al salir de la pantalla
   };
 })();
@@ -4382,7 +4441,7 @@ window.FOTOS_EJ = {
 (function () {
   'use strict';
   const A = window.A;
-  A.VERSION = '2.9.1';
+  A.VERSION = '2.10.0';
 
   const $vista = document.getElementById('view');
   const $tabbar = document.getElementById('tabbar');
