@@ -1,9 +1,9 @@
 /* App Gym · service worker: hace que la app funcione sin conexión.
    Al publicar una versión nueva, sube el número de VERSION. Tus datos no se tocan:
    viven en IndexedDB, no en esta caché. */
-const VERSION = 'v2.10.0';
+const VERSION = 'v2.11.0';
 const CACHE_APP = 'appgym-app-' + VERSION;
-const CACHE_FUENTES = 'appgym-fuentes';
+const CACHE_FUENTES = 'appgym-fuentes'; // caché antigua de Google Fonts: se borra al activar
 // Fotos de técnica: caché propia que NO se borra al actualizar (solo se descargan las que cambian)
 const CACHE_FOTOS = 'appgym-fotos';
 
@@ -13,7 +13,11 @@ const ARCHIVOS = [
   'manifest.webmanifest',
   'icon-192.png',
   'icon-512.png',
-  'apple-touch-icon.png'
+  'apple-touch-icon.png',
+  'fuentes/barlow-condensed-SemiBold.woff',
+  'fuentes/barlow-condensed-Bold.woff',
+  'fuentes/barlow-condensed-ExtraBold.woff',
+  'fuentes/inter.woff'
 ];
 
 // Lista de fotos con su huella (la genera scripts/preparar_fotos.py)
@@ -236,7 +240,7 @@ self.addEventListener('activate', function (e) {
   e.waitUntil(
     caches.keys().then(function (claves) {
       return Promise.all(claves.filter(function (k) {
-        return k.startsWith('appgym-app-') && k !== CACHE_APP;
+        return (k.startsWith('appgym-app-') && k !== CACHE_APP) || k === CACHE_FUENTES;
       }).map(function (k) { return caches.delete(k); }));
     }).then(function () { return self.clients.claim(); })
   );
@@ -253,21 +257,8 @@ self.addEventListener('fetch', function (e) {
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
 
-  // Fuentes de Google: se guardan la primera vez que hay conexión
-  if (url.hostname === 'fonts.googleapis.com' || url.hostname === 'fonts.gstatic.com') {
-    e.respondWith(
-      caches.open(CACHE_FUENTES).then(function (c) {
-        return c.match(req).then(function (guardada) {
-          const red = fetch(req).then(function (resp) {
-            if (resp && (resp.ok || resp.type === 'opaque')) c.put(req, resp.clone());
-            return resp;
-          }).catch(function () { return guardada; });
-          return guardada || red;
-        });
-      })
-    );
-    return;
-  }
+  // Solo se atienden archivos de la propia app
+  if (url.origin !== self.location.origin) return;
 
   if (url.origin !== self.location.origin) return;
 

@@ -12,10 +12,15 @@
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
   <link rel="icon" href="icon-192.png">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <!-- Seguridad: la app solo puede cargar sus propios archivos (sin servidores externos) -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' blob: data:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+  <meta name="referrer" content="no-referrer">
   <style>
+/* Fuentes incluidas en la app (SIL Open Font License, ver fuentes/OFL-*.txt) */
+@font-face { font-family: 'Barlow Condensed'; font-weight: 600; font-style: normal; font-display: swap; src: url('fuentes/barlow-condensed-SemiBold.woff') format('woff'); }
+@font-face { font-family: 'Barlow Condensed'; font-weight: 700; font-style: normal; font-display: swap; src: url('fuentes/barlow-condensed-Bold.woff') format('woff'); }
+@font-face { font-family: 'Barlow Condensed'; font-weight: 800; font-style: normal; font-display: swap; src: url('fuentes/barlow-condensed-ExtraBold.woff') format('woff'); }
+@font-face { font-family: 'Inter'; font-weight: 100 900; font-style: normal; font-display: swap; src: url('fuentes/inter.woff') format('woff'); }
 /* App Gym · estilos */
 :root {
   --bg: #0A0A0B;
@@ -1720,8 +1725,47 @@ window.FOTOS_EJ = {
       r.readAsDataURL(blob);
     });
   }
+  // Convierte una foto de la copia (data:image/...;base64,...) en archivo, sin pedir nada a la red
   function base64ABlob(dataUrl) {
-    return fetch(dataUrl).then(function (r) { return r.blob(); });
+    const m = /^data:(image\/(?:jpeg|png|webp|heic));base64,([A-Za-z0-9+/=\s]+)$/.exec(String(dataUrl));
+    if (!m) return Promise.resolve(null);
+    const bin = atob(m[2].replace(/\s/g, '')), u8 = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
+    return Promise.resolve(new Blob([u8], { type: m[1] }));
+  }
+
+  /* Limpieza de una copia importada: solo datos simples, textos de longitud razonable,
+     números válidos y sin estructuras desmesuradas. Así un archivo dañado no rompe la app. */
+  // Campos que la app usa siempre como número
+  const CAMPOS_NUM = /^(kg|reps|seg|segundos|descanso|series|rir|rpe|duracion|inicio|fin|ultima|volumen|cintura|kcal|p|c|g|semana|bloque|dia|edad|altura|peso\w*|barra\w*|inc\w*|avisoHoras|ultimaCopia)$/;
+  function limpiar(v, prof, clave) {
+    if (prof > 8) return null;
+    if (clave && CAMPOS_NUM.test(clave) && v !== null && typeof v !== 'object') {
+      const n = typeof v === 'number' ? v : parseFloat(String(v).replace(',', '.'));
+      return isFinite(n) && Math.abs(n) < 1e13 ? n : undefined;
+    }
+    if (v === null || typeof v === 'boolean') return v;
+    if (typeof v === 'number') return isFinite(v) ? v : 0;
+    if (typeof v === 'string') return v.length > 20000 ? v.slice(0, 20000) : v;
+    if (Array.isArray(v)) return v.slice(0, 5000).map(function (x) { return limpiar(x, prof + 1, clave === 'discosDisp' ? 'kg' : null); })
+      .filter(function (x) { return x !== undefined; });
+    if (typeof v === 'object') {
+      const o = {};
+      Object.keys(v).slice(0, 200).forEach(function (k) {
+        if (k === '__proto__' || k === 'constructor' || k === 'prototype') return;
+        const x = limpiar(v[k], prof + 1, k);
+        if (x !== undefined) o[k.slice(0, 80)] = x;
+      });
+      return o;
+    }
+    return null;
+  }
+  function filaValida(nombre, f) {
+    if (!f || typeof f !== 'object' || Array.isArray(f)) return false;
+    if (nombre === 'fotos') return typeof f.base64 === 'string' && f.base64.length < 15000000;
+    if (nombre === 'pesos' || nombre === 'medidas' || nombre === 'comidas') return typeof f.fecha === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(f.fecha);
+    const clave = ALMACENES[nombre];
+    return typeof f[clave] === 'string' || typeof f[clave] === 'number';
   }
 
   const DB = {
@@ -1763,20 +1807,37 @@ window.FOTOS_EJ = {
     },
 
     importar: async function (obj) {
-      if (!obj || obj.app !== 'App Gym' || !obj.datos) throw new Error('El archivo no es una copia de App Gym.');
+      if (!obj || typeof obj !== 'object' || obj.app !== 'App Gym' || !obj.datos || typeof obj.datos !== 'object') throw new Error('El archivo no es una copia de App Gym.');
+      // Primero se comprueba todo; solo si la copia es válida se sustituyen los datos
+      const preparado = {};
       for (const nombre of Object.keys(ALMACENES)) {
         const filas = obj.datos[nombre];
         if (!Array.isArray(filas)) continue;
-        if (nombre === 'fotos' && filas.length === 0) continue;
-        await DB.vaciar(nombre);
-        for (let f of filas) {
+        if (filas.length > 20000) throw new Error('La copia tiene demasiados registros en «' + nombre + '».');
+        const clave = ALMACENES[nombre];
+        const lista = [];
+        for (const f of filas) {
+          if (!filaValida(nombre, f)) continue;
           if (nombre === 'fotos') {
-            if (!f.base64) continue;
             const blob = await base64ABlob(f.base64);
-            f = Object.assign({}, f, { base64: undefined, blob: blob });
+            if (!blob || f.id == null) continue;
+            const meta = limpiar(Object.assign({}, f, { base64: undefined }), 0);
+            delete meta.base64; meta.blob = blob;
+            lista.push(meta);
+          } else {
+            const limpio = limpiar(f, 0);
+            if (clave && (limpio[clave] === undefined || limpio[clave] === null)) continue;
+            if (nombre === 'pesos' && !(limpio.kg > 0 && limpio.kg < 400)) continue;
+            lista.push(limpio);
           }
-          await DB.guardar(nombre, f);
         }
+        preparado[nombre] = lista;
+      }
+      if (!Object.keys(preparado).length) throw new Error('La copia está vacía.');
+      for (const nombre of Object.keys(preparado)) {
+        if (nombre === 'fotos' && preparado[nombre].length === 0) continue;
+        await DB.vaciar(nombre);
+        for (const f of preparado[nombre]) await DB.guardar(nombre, f);
       }
     },
 
@@ -1913,7 +1974,15 @@ window.FOTOS_EJ = {
   A.ajustes = Object.assign({}, A.AJUSTES_DEF);
   A.cargarAjustes = function () {
     return DB.leer('ajustes', {}).then(function (a) {
-      A.ajustes = Object.assign({}, A.AJUSTES_DEF, a || {});
+      const r = Object.assign({}, A.AJUSTES_DEF);
+      if (a && typeof a === 'object') Object.keys(a).forEach(function (k) {
+        const def = A.AJUSTES_DEF[k], v = a[k];
+        if (def === undefined || def === null || v === null) { r[k] = v; return; }
+        if (Array.isArray(def)) { if (Array.isArray(v)) r[k] = v.filter(function (x) { return typeof x === 'number' && isFinite(x) && x > 0; }); return; }
+        if (typeof def === 'object') { if (v && typeof v === 'object' && !Array.isArray(v)) r[k] = Object.assign({}, def, v); return; }
+        if (typeof v === typeof def && (typeof v !== 'number' || isFinite(v))) r[k] = v;
+      });
+      A.ajustes = r;
       return A.ajustes;
     });
   };
@@ -4024,12 +4093,12 @@ window.FOTOS_EJ = {
     [0, 0.5, 1].forEach(function (f) {
       const v = min + (max - min) * (1 - f), y = Y(v);
       s += '<line x1="' + izq + '" x2="' + (W - der) + '" y1="' + y + '" y2="' + y + '" stroke="#222228"/>';
-      s += '<text x="' + (izq - 6) + '" y="' + (y + 4) + '" fill="#8E8E96" font-size="10" text-anchor="end" font-family="Inter">' + A.num(v, max - min > 20 ? 0 : 1) + '</text>';
+      s += '<text x="' + (izq - 6) + '" y="' + (y + 4) + '" fill="#8E8E96" font-size="10" text-anchor="end" font-family="Inter, system-ui, sans-serif">' + A.num(v, max - min > 20 ? 0 : 1) + '</text>';
     });
     if (opc.objetivo != null) {
       const y = Y(opc.objetivo);
       s += '<line x1="' + izq + '" x2="' + (W - der) + '" y1="' + y + '" y2="' + y + '" stroke="#71717A" stroke-dasharray="4 4"/>';
-      s += '<text x="' + (W - der) + '" y="' + (y - 5) + '" fill="#A1A1AA" font-size="10" text-anchor="end" font-family="Inter">objetivo ' + A.num(opc.objetivo) + '</text>';
+      s += '<text x="' + (W - der) + '" y="' + (y - 5) + '" fill="#A1A1AA" font-size="10" text-anchor="end" font-family="Inter, system-ui, sans-serif">objetivo ' + A.num(opc.objetivo) + '</text>';
     }
     s += '<polyline points="' + puntos.map(function (p, i) { return X(i) + ',' + Y(p.y); }).join(' ') + '" fill="none" stroke="' + color + '" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>';
     puntos.forEach(function (p, i) { s += '<circle cx="' + X(i) + '" cy="' + Y(p.y) + '" r="3.5" fill="' + color + '"/>'; });
@@ -4037,7 +4106,7 @@ window.FOTOS_EJ = {
     puntos.forEach(function (p, i) {
       if (i % paso && i !== puntos.length - 1) return;
       const ancla = puntos.length > 1 && i === 0 ? 'start' : (puntos.length > 1 && i === puntos.length - 1 ? 'end' : 'middle');
-      s += '<text x="' + X(i) + '" y="' + (H - 8) + '" fill="#8E8E96" font-size="10" text-anchor="' + ancla + '" font-family="Inter">' + esc(p.e) + '</text>';
+      s += '<text x="' + X(i) + '" y="' + (H - 8) + '" fill="#8E8E96" font-size="10" text-anchor="' + ancla + '" font-family="Inter, system-ui, sans-serif">' + esc(p.e) + '</text>';
     });
     return s + '</svg>';
   };
@@ -4415,6 +4484,7 @@ window.FOTOS_EJ = {
       inp.type = 'file'; inp.accept = 'application/json,.json';
       inp.onchange = async function () {
         const f = inp.files && inp.files[0]; if (!f) return;
+        if (f.size > 150 * 1024 * 1024) { A.toast('El archivo es demasiado grande para ser una copia de App Gym.'); return; }
         try {
           const obj = JSON.parse(await f.text());
           if (!confirm('Se sustituirán los datos actuales por los de la copia del ' + (obj.fecha ? new Date(obj.fecha).toLocaleDateString('es-ES') : '?') + '. ¿Continuar?')) return;
@@ -4441,7 +4511,7 @@ window.FOTOS_EJ = {
 (function () {
   'use strict';
   const A = window.A;
-  A.VERSION = '2.10.0';
+  A.VERSION = '2.11.0';
 
   const $vista = document.getElementById('view');
   const $tabbar = document.getElementById('tabbar');
