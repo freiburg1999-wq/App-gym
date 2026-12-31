@@ -2378,6 +2378,45 @@ window.FOTOS_EJ = {
     return it;
   }
 
+  /* Pauta propia de los ejercicios por tiempo (isométricos y cardio por intervalos).
+     Al cambiar un ejercicio por otro de distinto tipo, el nuevo usa su pauta: segundos con
+     temporizador o repeticiones. Si vuelves a uno del tipo del original, recupera la del original. */
+  const POR_SEG = { 'mountain-climbers': { r: '30', d: 60 }, 'battle-rope': { r: '30', d: 60 } };
+  A.pautaTiempo = function (id) {
+    const e = A.ej(id) || {};
+    const f = P.FIJOS[id];
+    if (f && f.u) return { r: f.r, u: f.u, d: f.d };
+    for (const k of Object.keys(P.CALISTENIA)) {
+      const n = P.CALISTENIA[k].niveles.find(function (x) { return x.ej === id && x.u; });
+      if (n) return { r: n.r, u: n.u, d: n.d };
+    }
+    if (POR_SEG[id]) return { r: POR_SEG[id].r, u: 'seg', d: POR_SEG[id].d };
+    if (e.tipo === 'Isométrico' && !f) return { r: '20–40', u: 'seg', d: 45 };
+    if (e.grupo === 'Cardio' && e.tipo === 'Cardio' && !f && id !== 'burpees') return { r: '10–15', u: 'min', d: 0 };
+    return null;
+  };
+  function esTiempo(u) { return u === 'seg' || u === 'min'; }
+  // Ajusta series/reps/descanso de «it» a su ejercicio actual. Devuelve true si ha cambiado algo.
+  A.ajustarPauta = function (it, orig) {
+    const antes = JSON.stringify([it.r, it.u || '', it.d, it.rir]);
+    const poner = function (o) {
+      it.r = o.r; it.d = o.d;
+      if (o.u) it.u = o.u; else delete it.u;
+      if (o.rir != null) it.rir = o.rir; else delete it.rir;
+    };
+    const t = A.pautaTiempo(it.ej);
+    if (orig && it.ejOriginal && it.ej === it.ejOriginal) poner(orig);          // vuelves al original
+    else if (t) poner(t);                                                       // por tiempo: su propia pauta
+    else if (esTiempo(it.u)) {                                                  // de tiempo a repeticiones
+      if (orig && !esTiempo(orig.u)) poner(orig);
+      else {
+        const f = P.FIJOS[it.ej], core = (A.ej(it.ej) || {}).grupo === 'Core';
+        poner({ r: f ? f.r : core ? '10–15' : '8–12', d: f ? f.d : core ? 45 : 90, rir: 2 });
+      }
+    }
+    return JSON.stringify([it.r, it.u || '', it.d, it.rir]) !== antes;
+  };
+
   A.construirDia = function (semana, dia, variante, cambios) {
     const sem = Math.min(semana, P.SEMANAS);
     const bloque = A.bloqueDe(sem);
@@ -2390,7 +2429,7 @@ window.FOTOS_EJ = {
       const x = itemDe(raw, bloque.fase, ab);
       x.ejOriginal = x.ej;
       x.clave = variante + '-' + (x.cal ? 'cal-' + x.cal : x.ej);
-      if (!x.cal && cambios[x.clave]) x.ej = cambios[x.clave];
+      if (!x.cal && cambios[x.clave]) { x.ej = cambios[x.clave]; A.ajustarPauta(x, { r: x.r, u: x.u, d: x.d, rir: x.rir }); }
       // Modo volumen: +1 serie en básicos, secundarios y accesorios; descansos algo más largos
       if (volumen && (x.rol === 'P' || x.rol === 'S' || x.rol === 'A')) {
         x.s = Math.min(5, x.s + 1);
@@ -3433,8 +3472,9 @@ window.FOTOS_EJ = {
       if (!nuevoEj || nuevoEj === ex.ej) return;
       const resto = ex.series.length - hechas;
       const hist = await A.sesiones();
-      const sg = A.sugerencia(hist, { ej: nuevoEj, s: resto, r: ex.r, u: ex.u }, S.descarga);
       const nx = JSON.parse(JSON.stringify(ex));
+      nx.ej = nuevoEj; A.ajustarPauta(nx, ex.pautaOrig || { r: ex.r, u: ex.u, d: ex.d, rir: ex.rir });
+      const sg = A.sugerencia(hist, { ej: nuevoEj, s: resto, r: nx.r, u: nx.u }, S.descarga);
       Object.assign(nx, { ej: nuevoEj, ejOriginal: nuevoEj, clave: '', cal: '', nombre: A.ej(nuevoEj).nombre, s: resto, series: sg.series.slice(0, resto), nota: sg.nota, sel: 0,
         anterior: sg.prev ? sg.prev.series.map(function (x) { return { kg: x.kg, reps: x.reps }; }) : [] });
       ex.series = ex.series.filter(function (x) { return x.hecho; }); ex.s = ex.series.length; ex.sel = 0;
@@ -3450,8 +3490,10 @@ window.FOTOS_EJ = {
     const nuevo = await A.elegirEjercicio('Cambiar ' + ex.nombre, pref);
     if (!nuevo || nuevo === ex.ej) return;
     const historial = await A.sesiones();
+    if (!ex.pautaOrig) ex.pautaOrig = { r: ex.r, u: ex.u, d: ex.d, rir: ex.rir };
+    ex.ej = nuevo; A.ajustarPauta(ex, ex.pautaOrig);
     const sug = A.sugerencia(historial, { ej: nuevo, s: ex.s, r: ex.r, u: ex.u }, S.descarga);
-    ex.ej = nuevo; ex.nombre = A.ej(nuevo).nombre; ex.series = sug.series; ex.nota = sug.nota; ex.sel = 0;
+    ex.nombre = A.ej(nuevo).nombre; ex.series = sug.series; ex.nota = sug.nota; ex.sel = 0;
     ex.anterior = sug.prev ? sug.prev.series.map(function (x) { return { kg: x.kg, reps: x.reps }; }) : [];
     await guardar();
     pintar();
@@ -3694,6 +3736,19 @@ window.FOTOS_EJ = {
     S = await A.sesionActiva();
     if (!A.vigente(tk)) return;
     if (!S) { location.replace('#/hoy'); return; }
+    let corregido = false, histC = null;
+    for (const ex of S.ejercicios) {
+      if (ex.cal || ex.ej === ex.ejOriginal || ex.series.some(function (x) { return x.hecho; })) continue;
+      const antes = { r: ex.r, u: ex.u, d: ex.d, rir: ex.rir };
+      if (A.ajustarPauta(ex, ex.pautaOrig)) {
+        if (!ex.pautaOrig && A.ej(ex.ejOriginal)) ex.pautaOrig = antes;
+        histC = histC || await A.sesiones();
+        const sg = A.sugerencia(histC, ex, S.descarga);
+        ex.series = sg.series; ex.nota = sg.nota; ex.sel = 0; corregido = true;
+      }
+    }
+    if (!A.vigente(tk)) return;
+    if (corregido) await guardar();
     valoracion = 3;
     pintar();
     arrancarReloj();
@@ -4511,7 +4566,7 @@ window.FOTOS_EJ = {
 (function () {
   'use strict';
   const A = window.A;
-  A.VERSION = '2.11.0';
+  A.VERSION = '2.11.1';
 
   const $vista = document.getElementById('view');
   const $tabbar = document.getElementById('tabbar');

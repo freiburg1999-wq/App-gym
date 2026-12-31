@@ -1,7 +1,7 @@
 /* App Gym · service worker: hace que la app funcione sin conexión.
    Al publicar una versión nueva, sube el número de VERSION. Tus datos no se tocan:
    viven en IndexedDB, no en esta caché. */
-const VERSION = 'v2.11.0';
+const VERSION = 'v2.11.1';
 const CACHE_APP = 'appgym-app-' + VERSION;
 const CACHE_FUENTES = 'appgym-fuentes'; // caché antigua de Google Fonts: se borra al activar
 // Fotos de técnica: caché propia que NO se borra al actualizar (solo se descargan las que cambian)
